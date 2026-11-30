@@ -12,9 +12,10 @@ const ICON = {
   waiting: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   approvals: <path d="M4 12l5 5L20 6" />,
   check: <path d="M12 3l9 16H3zM12 10v4M12 17h.01" />,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
 };
 export const PAGES = {
-  overview: 'Overview', schedule: 'Schedule', styles: 'Styles', summary: 'Machine summary',
+  overview: 'Overview', schedule: 'Schedule', styles: 'Styles', edit: 'Add / edit styles', summary: 'Machine summary',
   machines: 'Machines needed per day', fleet: 'Have vs need', lines: 'Machines by line', list: 'All machines',
   check: 'Problems to fix',
   mechanics: 'Mechanic hours', waiting: 'Waiting for approval', approvals: 'Approval time',
@@ -25,6 +26,7 @@ export const HELP = {
   overview: 'How many machines the plan needs each day. Click a bar to see that day.',
   schedule: 'Which style runs on which module, day by day. Click a bar for details.',
   styles: 'Every style and the machines it needs. Click a style for details.',
+  edit: 'Add a new style, or change the machines of a style. It is saved straight into your plan Excel file.',
   machines: 'How many of each machine type are needed on each day.',
   fleet: 'Machines you have compared with machines the plan needs.',
   lines: 'The machines on each line. Click a line to open it.',
@@ -35,7 +37,7 @@ export const HELP = {
   approvals: 'How long supervisors take to approve a repaired ticket.',
 };
 const GROUPS = [
-  ['Production plan', ['overview', 'schedule', 'styles']],
+  ['Production plan', ['overview', 'schedule', 'styles', 'edit']],
   ['Machines', ['summary', 'machines', 'fleet', 'lines', 'list']],
   ['Checks', ['check']],
   ['Breakdown tickets', ['mechanics', 'waiting', 'approvals']],

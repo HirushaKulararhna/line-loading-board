@@ -24,6 +24,7 @@ export function useDataset(spec) {
   const sig = useRef('');
   const had = useRef(false);
   const toastT = useRef();
+  const handleRef = useRef(null); // the linked Excel file, when there is one
 
   const say = (text, kind = '') => setStatus({ text, kind });
   const notify = t => { setToast(t); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(''), 2500); };
@@ -39,7 +40,7 @@ export function useDataset(spec) {
     return parseCSV(await r.text());
   };
   const startGoogle = useCallback(id => {
-    stop(); setMode('google');
+    stop(); setMode('google'); handleRef.current = null;
     every(async () => {
       try {
         const rows = await Promise.all(spec.tabs.map((t, i) => gsheet(id, t).catch(e => { if ((spec.optionalTabs || []).includes(i)) return null; throw e; })));
@@ -52,7 +53,7 @@ export function useDataset(spec) {
 
   /* ---- Excel file linked with the picker (Chrome / Edge) ---- */
   const startHandle = useCallback(h => {
-    stop(); setMode('file'); setReconnect(null);
+    stop(); setMode('file'); setReconnect(null); handleRef.current = h;
     every(async () => {
       try {
         const f = await h.getFile(); const s = f.lastModified + ':' + f.size;
@@ -67,7 +68,7 @@ export function useDataset(spec) {
 
   /* ---- project file in public/data ---- */
   const startProject = useCallback(() => {
-    stop(); setMode('project');
+    stop(); setMode('project'); handleRef.current = null;
     every(async () => {
       try {
         const r = await fetch(`${import.meta.env.BASE_URL}${spec.projectFile}?t=${Date.now()}`, { cache: 'no-store' });
@@ -109,5 +110,20 @@ export function useDataset(spec) {
     return stop;
   }, []); // eslint-disable-line
 
-  return { label: spec.label, model, status, mode, reconnect, toast, linkFile, doReconnect, useProjectFile };
+  /* ---- saving back to the linked Excel file ---- */
+  // current bytes of the file (the linked file, or the project file when nothing is linked)
+  const readBytes = useCallback(async () => {
+    if (handleRef.current) return new Uint8Array(await (await handleRef.current.getFile()).arrayBuffer());
+    const r = await fetch(`${import.meta.env.BASE_URL}${spec.projectFile}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('Could not read the plan file.');
+    return new Uint8Array(await r.arrayBuffer());
+  }, []); // eslint-disable-line
+  const writeBytes = useCallback(async bytes => {
+    const h = handleRef.current; if (!h) throw new Error('No linked file');
+    if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('Permission to save was not given.');
+    const w = await h.createWritable(); await w.write(bytes); await w.close();
+    sig.current = ''; notify(`Saved to ${h.name}`);
+  }, []); // eslint-disable-line
+
+  return { label: spec.label, model, status, mode, reconnect, toast, linkFile, doReconnect, useProjectFile, canWrite: mode === 'file', readBytes, writeBytes };
 }

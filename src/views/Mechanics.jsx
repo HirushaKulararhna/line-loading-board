@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
+import MechanicDrawer from '../components/MechanicDrawer';
 import DateRange from '../components/DateRange';
 import { WD, dt, fmtDay } from '../lib/model';
 import { hours, mechanicHours } from '../lib/tickets';
 
 export default function Mechanics({ T }) {
-  const [f, setF] = useState(''), [t, setT] = useState('');
+  const [f, setF] = useState(''), [t, setT] = useState(''), [open, setOpen] = useState(null);
   const from = f || T.firstDay, to = t || T.lastDay;
   const H = useMemo(() => mechanicHours(T.tickets, from, to), [T, from, to]);
   const peak = Math.max(1, ...H.rows.flatMap(r => Object.values(r.days)));
@@ -25,7 +26,7 @@ export default function Mechanics({ T }) {
 
       <div className="card">
         <h2>Hours each mechanic worked, per day</h2>
-        <div className="sub">Hours of repair time on the tickets they completed. The small number in brackets is how many tickets that was (tkt = tickets). Darker means more hours. Most hours first.</div>
+        <div className="sub">Hours of repair time on the tickets they completed. The small number in brackets is how many tickets that was (tkt = tickets). Darker means more hours. Most hours first. Click a mechanic's name to see all their tickets.</div>
         <div className="twrap">
           <table className="sumtable">
             <thead><tr>
@@ -36,7 +37,7 @@ export default function Mechanics({ T }) {
             <tbody>
               {H.rows.map(r => (
                 <tr key={r.name}>
-                  <td className="l" title={r.name}>{r.name}</td>
+                  <td className="l" title={r.name}><button className="linkcell" onClick={() => setOpen(r.name)}>{r.name}</button></td>
                   {H.dates.map(d => { const v = r.days[d] || 0, n = r.count[d] || 0; return <td key={d} className={(v ? 'h' : '') + ' mono'} style={v ? { '--t': (v / peak).toFixed(2) } : undefined}>{n ? <>{hours(v)}<span className="tk"> ({n} tkt)</span></> : ''}</td>; })}
                   <td className="mono"><b>{hours(r.total)}</b></td>
                   <td className="mono">{r.tickets}</td>
@@ -54,6 +55,7 @@ export default function Mechanics({ T }) {
         </div>
         <p className="muted" style={{ marginTop: 12 }}>Hours are the "Repair Time" written on each ticket. They are counted on the day the repair finished. Tickets still being repaired are not included yet. "0.0" means the ticket was completed but no repair time was written on it.</p>
       </div>
+      {open && <MechanicDrawer name={open} tickets={T.tickets} from={from} to={to} onClose={() => setOpen(null)} />}
     </>
   );
 }

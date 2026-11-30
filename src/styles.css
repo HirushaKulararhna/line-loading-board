@@ -335,3 +335,30 @@ tr.picked td{background:var(--primary-soft)}
   .sumtable tfoot tr:last-child{background:var(--primary-soft)}
   .sumtable tfoot tr:last-child td{background:none}
 }
+
+/* ---- repair-time colours in the mechanic ticket popup ---- */
+.rtkey{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 10px;font-size:15.5px;font-weight:600;color:var(--ink2)}
+.rtkey span{display:inline-flex;align-items:center;gap:7px}
+.rtkey i{width:16px;height:16px;border-radius:5px;display:inline-block}
+.rtkey i.rt-red,tr.rt-red td{background:#fde1db}
+.rtkey i.rt-orange,tr.rt-orange td{background:#ffe7c2}
+.rtkey i.rt-green,tr.rt-green td{background:#d9f2e5}
+.rtkey i.rt-red{box-shadow:inset 0 0 0 2px #d9482b}.rtkey i.rt-orange{box-shadow:inset 0 0 0 2px #e08a00}.rtkey i.rt-green{box-shadow:inset 0 0 0 2px #14876f}
+tr.rt-red td.mono:nth-child(5){color:#b3321a;font-weight:700}
+tr.rt-orange td.mono:nth-child(5){color:#945a00;font-weight:700}
+tr.rt-green td.mono:nth-child(5){color:#0d6a57;font-weight:700}
+
+/* ---- add / edit styles page ---- */
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.formgrid label{display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--ink2)}
+.formgrid .search{max-width:none;border-radius:12px}
+.machgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:6px}
+.mcell{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 14px;background:var(--card)}
+.mcell.on{background:var(--primary-soft);border-color:var(--primary)}
+.mcell span{font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcell input{width:84px;flex:none;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:600 18px var(--f-num);text-align:right;background:#fff}
+.mcell input:focus{outline:2px solid var(--primary);outline-offset:1px}
+.formbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.formbtns .btn[disabled]{opacity:.45;cursor:not-allowed}
+.notice.okmsg{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:820px){.machgrid{grid-template-columns:1fr}.formbtns .btn{flex:1}}

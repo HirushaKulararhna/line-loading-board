@@ -12,6 +12,7 @@ import Fleet from './views/Fleet';
 import Lines from './views/Lines';
 import MachineList from './views/MachineList';
 import Styles from './views/Styles';
+import EditStyles from './views/EditStyles';
 import Check from './views/Check';
 import Mechanics from './views/Mechanics';
 import Waiting from './views/Waiting';
@@ -83,6 +84,7 @@ export default function App() {
         {M && route === 'lines' && <Lines M={M} C={C} machines={machines} opts={opts} setOpts={setOpts} range={range} setRange={setRange} onOpenLine={setOpenLine} />}
         {M && route === 'list' && <MachineList machines={machines} filters={filters} setFilters={setFilters} />}
         {M && route === 'styles' && <Styles M={M} C={C} q={q} setQ={setQ} onOpenStyle={setOpenCode} />}
+        {M && route === 'edit' && <EditStyles M={M} src={planSrc} />}
         {M && route === 'check' && <Check M={M} C={C} onOpenStyle={setOpenCode} machines={machines} opts={opts} />}
       </main>
       {M && openCode && <StyleDrawer code={openCode} M={M} C={C} onClose={() => setOpenCode(null)} />}
