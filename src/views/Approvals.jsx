@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
+import ApprovalDrawer from '../components/ApprovalDrawer';
 import DateRange from '../components/DateRange';
 import { fmtDay } from '../lib/model';
 import { PENDING, approvals, fmtMin, fmtStamp } from '../lib/tickets';
 
 export default function Approvals({ T }) {
-  const [f, setF] = useState(''), [t, setT] = useState('');
+  const [f, setF] = useState(''), [t, setT] = useState(''), [open, setOpen] = useState(null);
   const from = f || T.firstDay, to = t || T.lastDay;
   const A = useMemo(() => approvals(T.tickets, from, to), [T, from, to]);
   const waiting = T.tickets.filter(x => x.status === PENDING).length;
@@ -25,14 +26,14 @@ export default function Approvals({ T }) {
 
       <div className="card" style={{ marginBottom: 14 }}>
         <h2>Approval time by supervisor</h2>
-        <div className="sub">Slowest average first. The bar shows the average time.</div>
+        <div className="sub">Slowest average first. The bar shows the average time. Click a supervisor's name to see the tickets they approved.</div>
         <div className="twrap" style={{ maxHeight: 'none' }}>
           <table className="left">
             <thead><tr><th>Supervisor</th><th>Tickets approved</th><th>Average time</th><th style={{ width: '30%' }} /><th>Slowest</th></tr></thead>
             <tbody>
               {A.sups.map(s => (
                 <tr key={s.name}>
-                  <td><b>{s.name}</b></td><td className="mono">{s.n}</td><td className="mono"><b>{fmtMin(s.avg)}</b></td>
+                  <td><button className="linkcell" onClick={() => setOpen(s.name)}>{s.name}</button></td><td className="mono">{s.n}</td><td className="mono"><b>{fmtMin(s.avg)}</b></td>
                   <td><div className="hbar" style={{ margin: 0 }}><i style={{ width: `${(s.avg / maxAvg) * 100}%` }} /></div></td>
                   <td className="mono">{fmtMin(s.longest)}</td>
                 </tr>
@@ -65,6 +66,7 @@ export default function Approvals({ T }) {
         </div>
       )}
       <p className="muted" style={{ marginTop: 12 }}>Approval time is the "Approval Time" the ticket system recorded.</p>
+      {open && <ApprovalDrawer name={open} tickets={A.done} from={from} to={to} onClose={() => setOpen(null)} />}
     </>
   );
 }

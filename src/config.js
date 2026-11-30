@@ -25,6 +25,10 @@ export default {
     projectPollSeconds: 3,
   },
 
+  // Colours in the supervisor popup (Approval time page), in minutes:
+  // under greenUnderMin = green, up to redOverMin = orange, more than redOverMin = red
+  approvalColors: { greenUnderMin: 90, redOverMin: 120 },
+
   // ---------- NAME MATCHING ----------
   // The machine list and the Layout tab sometimes spell a machine differently.
   // "Name in machine list": "Name in Layout tab". Capital letters do not matter.
