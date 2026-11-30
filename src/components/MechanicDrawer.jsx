@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { fmtDay } from '../lib/model';
-import { fmtMin, fmtStamp, hours } from '../lib/tickets';
+import { fmtMin, fmtStamp, hours, isSpecial } from '../lib/tickets';
 
 // Repair-time colour: over 1 hour = red, 45 min to 1 hour = orange, under 45 min = green (0 = not written, no colour)
 const speed = m => (!m ? '' : m > 60 ? 'rt-red' : m >= 45 ? 'rt-orange' : 'rt-green');
@@ -35,6 +35,7 @@ export default function MechanicDrawer({ name, tickets, from, to, onClose }) {
           <span><i className="rt-red" /> Over 1 hour</span>
           <span><i className="rt-orange" /> 45 min to 1 hour</span>
           <span><i className="rt-green" /> Under 45 min</span>
+          <span><i className="rt-special" /> Special machine (takes about 2 h)</span>
         </div>
 
         <div className="twrap" style={{ maxHeight: 'none' }}>
@@ -42,10 +43,10 @@ export default function MechanicDrawer({ name, tickets, from, to, onClose }) {
             <thead><tr><th>Ticket</th><th>Finished</th><th>Machine</th><th>Line</th><th>Repair time</th><th>Raised</th><th>Status</th><th>Approved by</th></tr></thead>
             <tbody>
               {list.map(t => (
-                <tr key={t.id} className={speed(t.repairMin)}>
+                <tr key={t.id} className={isSpecial(t.machine) ? 'rt-special' : speed(t.repairMin)}>
                   <td className="mono">{t.id}</td>
                   <td>{fmtStamp(t.repairEnd.min)}</td>
-                  <td title={t.machine}>{t.machine}</td>
+                  <td title={t.machine}>{t.machine}{isSpecial(t.machine) && <span className="spbadge">special machine</span>}</td>
                   <td>{t.line}</td>
                   <td className="mono">{t.repairMin ? fmtMin(t.repairMin) : <span className="muted">0 (not written)</span>}</td>
                   <td>{t.raisedAt ? fmtStamp(t.raisedAt.min) : ''}</td>

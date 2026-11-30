@@ -1,6 +1,7 @@
 // Reads the daily "Detailed Ticket Info Report" (breakdown tickets) and works out
 // mechanic hours, tickets waiting for supervisor approval, and approval times.
 import { MON, pad } from './model';
+import CONFIG from '../config';
 
 const cs = v => (v == null ? '' : String(v).replace(/\s+/g, ' ').trim());
 const hk = s => cs(s).toLowerCase();
@@ -61,6 +62,10 @@ export function ticketsFromWorkbook(XLSX, wb, source) {
   }
   throw new Error('This does not look like the Detailed Ticket Info Report (header "Ticket Id" not found).');
 }
+
+const SPECIAL = new Set((CONFIG.specialMachines || []).map(n => String(n).replace(/\s+/g, ' ').trim().toUpperCase()));
+// special machines take longer, so the popups colour them purple instead of red
+export const isSpecial = name => SPECIAL.has(String(name || '').replace(/\s+/g, ' ').trim().toUpperCase());
 
 /* ---------- formatting ---------- */
 export function fmtMin(m) {

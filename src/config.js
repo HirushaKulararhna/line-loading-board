@@ -29,6 +29,26 @@ export default {
   // under greenUnderMin = green, up to redOverMin = orange, more than redOverMin = red
   approvalColors: { greenUnderMin: 90, redOverMin: 120 },
 
+  // Special machines: their repairs / approvals normally take up to about 2 hours, so they get their own
+  // purple colour in the ticket popups instead of red. Use the machine sub-category name.
+  specialMachines: [
+    'BELT LOOP ATTACHER',
+    'PKT SETTER (VI BE MAC)',
+    'WAIST BAND',
+    'MULTI NEEDLE WAIST BAND',
+    'WELT POCKET',
+    'EYE BUTTON HOLE',
+    'DESIGN STICH',
+    'BUTTON HOLE',
+    'COIN POCKET IRON',
+    'PATTERN SEWER',
+    'ZIPPER LOCK',
+    'EMBROIDER',
+    'ZIPPER CUTTER MACHINE',
+    'COIN POCKET SETTER',
+    'HAND STITCH MACHINE',
+  ],
+
   // ---------- NAME MATCHING ----------
   // The machine list and the Layout tab sometimes spell a machine differently.
   // "Name in machine list": "Name in Layout tab". Capital letters do not matter.
