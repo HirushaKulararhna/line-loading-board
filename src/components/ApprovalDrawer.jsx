@@ -40,7 +40,7 @@ export default function ApprovalDrawer({ name, tickets, from, to, onClose }) {
 
         <div className="twrap" style={{ maxHeight: 'none' }}>
           <table className="left">
-            <thead><tr><th>Ticket</th><th>Repair finished</th><th>Machine</th><th>Line</th><th>Approval time</th><th>Repaired by</th></tr></thead>
+            <thead><tr><th>Ticket</th><th>Repair finished</th><th>Machine</th><th>Line no</th><th>Approval time</th><th>Repaired by</th></tr></thead>
             <tbody>
               {list.map(t => (
                 <tr key={t.id} className={speed(t.approvalMin)}>

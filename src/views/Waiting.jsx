@@ -21,11 +21,12 @@ export default function Waiting({ T }) {
           <div className="sub">The report does not say who must approve, so this is the supervisor who normally approves that line. Click a name to see only their tickets.</div>
           <div className="twrap" style={{ maxHeight: 'none' }}>
             <table className="left">
-              <thead><tr><th>Supervisor</th><th>Tickets waiting</th><th>Waiting the longest</th></tr></thead>
+              <thead><tr><th>Supervisor</th><th>Line no</th><th>Tickets waiting</th><th>Waiting the longest</th></tr></thead>
               <tbody>
                 {W.sups.map(s => (
                   <tr key={s.name} className={sup === s.name ? 'picked' : ''}>
                     <td><button className="linkcell" onClick={() => setSup(sup === s.name ? null : s.name)}>{name(s.name)}</button></td>
+                    <td className="mono">{s.lines}</td>
                     <td className="mono"><b>{s.n}</b></td><td className="mono">{fmtMin(s.longest)}</td>
                   </tr>
                 ))}
@@ -43,7 +44,7 @@ export default function Waiting({ T }) {
         </div>
         <div className="twrap">
           <table className="left">
-            <thead><tr><th>Ticket</th><th>Supervisor</th><th>Line</th><th>Machine</th><th>Mechanic</th><th>Repair finished</th><th>Waiting</th></tr></thead>
+            <thead><tr><th>Ticket</th><th>Supervisor</th><th>Line no</th><th>Machine</th><th>Mechanic</th><th>Repair finished</th><th>Waiting</th></tr></thead>
             <tbody>
               {rows.map(t => (
                 <tr key={t.id}>

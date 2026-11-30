@@ -29,16 +29,16 @@ export default function Approvals({ T }) {
         <div className="sub">Slowest average first. The bar shows the average time. Click a supervisor's name to see the tickets they approved.</div>
         <div className="twrap" style={{ maxHeight: 'none' }}>
           <table className="left">
-            <thead><tr><th>Supervisor</th><th>Tickets approved</th><th>Average time</th><th style={{ width: '30%' }} /><th>Slowest</th></tr></thead>
+            <thead><tr><th>Supervisor</th><th>Line no</th><th>Tickets approved</th><th>Average time</th><th style={{ width: '30%' }} /><th>Slowest</th></tr></thead>
             <tbody>
               {A.sups.map(s => (
                 <tr key={s.name}>
-                  <td><button className="linkcell" onClick={() => setOpen(s.name)}>{s.name}</button></td><td className="mono">{s.n}</td><td className="mono"><b>{fmtMin(s.avg)}</b></td>
+                  <td><button className="linkcell" onClick={() => setOpen(s.name)}>{s.name}</button></td><td className="mono">{s.lines}</td><td className="mono">{s.n}</td><td className="mono"><b>{fmtMin(s.avg)}</b></td>
                   <td><div className="hbar" style={{ margin: 0 }}><i style={{ width: `${(s.avg / maxAvg) * 100}%` }} /></div></td>
                   <td className="mono">{fmtMin(s.longest)}</td>
                 </tr>
               ))}
-              {!A.sups.length && <tr><td colSpan={5}><div className="empty">No approved tickets in these dates.</div></td></tr>}
+              {!A.sups.length && <tr><td colSpan={6}><div className="empty">No approved tickets in these dates.</div></td></tr>}
             </tbody>
           </table>
         </div>
@@ -50,7 +50,7 @@ export default function Approvals({ T }) {
           <div className="sub">Tickets that waited longest for a supervisor to approve.</div>
           <div className="twrap" style={{ maxHeight: 'none' }}>
             <table className="left">
-              <thead><tr><th>Ticket</th><th>Supervisor</th><th>Line</th><th>Machine</th><th>Repair finished</th><th>Approval time</th></tr></thead>
+              <thead><tr><th>Ticket</th><th>Supervisor</th><th>Line no</th><th>Machine</th><th>Repair finished</th><th>Approval time</th></tr></thead>
               <tbody>
                 {A.slowest.map(x => (
                   <tr key={x.id}>

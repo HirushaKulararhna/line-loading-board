@@ -109,14 +109,17 @@ export function usualApprovers(tickets) {
   return out;
 }
 
+// 'Yard, 101, 205' style list of line numbers, numbers first
+export const lineList = set => [...set].sort((a, b) => (/^\d+$/.test(a) ? 0 : 1) - (/^\d+$/.test(b) ? 0 : 1) || a.localeCompare(b, undefined, { numeric: true })).join(', ');
+
 export function waiting(model) {
   const { tickets, asOf } = model, usual = usualApprovers(tickets);
   const pending = tickets.filter(t => t.status === PENDING).map(t => ({
     ...t, supervisor: usual.get(t.line) || '', waitMin: t.repairEnd ? Math.max(0, asOf - t.repairEnd.min) : 0,
   })).sort((a, b) => b.waitMin - a.waitMin);
   const g = new Map();
-  for (const t of pending) { const k = t.supervisor || ''; const e = g.get(k) || { name: k, n: 0, longest: 0 }; e.n++; e.longest = Math.max(e.longest, t.waitMin); g.set(k, e); }
-  const sups = [...g.values()].sort((a, b) => (a.name === '') - (b.name === '') || b.n - a.n);
+  for (const t of pending) { const k = t.supervisor || ''; const e = g.get(k) || { name: k, n: 0, longest: 0, lineSet: new Set() }; e.n++; e.lineSet.add(t.line); e.longest = Math.max(e.longest, t.waitMin); g.set(k, e); }
+  const sups = [...g.values()].map(e => ({ ...e, lines: lineList(e.lineSet) })).sort((a, b) => (a.name === '') - (b.name === '') || b.n - a.n);
   const notRepaired = tickets.filter(t => t.status !== PENDING && t.status !== 'Repaired').length;
   return { pending, sups, notRepaired, longest: pending[0] ? pending[0].waitMin : 0 };
 }
@@ -125,8 +128,8 @@ export function waiting(model) {
 export function approvals(tickets, from, to) {
   const done = tickets.filter(t => t.approver && t.status === 'Repaired' && (!t.repairEnd || (t.repairEnd.date >= from && t.repairEnd.date <= to)));
   const by = new Map();
-  for (const t of done) { const e = by.get(t.approver) || { name: t.approver, n: 0, sum: 0, longest: 0 }; e.n++; e.sum += t.approvalMin; e.longest = Math.max(e.longest, t.approvalMin); by.set(t.approver, e); }
-  const sups = [...by.values()].map(e => ({ ...e, avg: e.sum / e.n })).sort((a, b) => b.avg - a.avg);
+  for (const t of done) { const e = by.get(t.approver) || { name: t.approver, n: 0, sum: 0, longest: 0, lineSet: new Set() }; e.n++; e.lineSet.add(t.line); e.sum += t.approvalMin; e.longest = Math.max(e.longest, t.approvalMin); by.set(t.approver, e); }
+  const sups = [...by.values()].map(e => ({ ...e, avg: e.sum / e.n, lines: lineList(e.lineSet) })).sort((a, b) => b.avg - a.avg);
   const all = done.reduce((a, t) => a + t.approvalMin, 0);
   return { done, sups, avg: done.length ? all / done.length : 0, longest: Math.max(0, ...done.map(t => t.approvalMin)), slowest: [...done].sort((a, b) => b.approvalMin - a.approvalMin).slice(0, 10) };
 }
