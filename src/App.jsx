@@ -67,7 +67,7 @@ export default function App() {
     <div className="app">
       <Rail route={route} badges={{ check: bad, waiting: pending }} />
       <main>
-        <TopBar title={PAGES[route]} subtitle={subtitle} sources={isTicketPage ? [tickSrc] : [planSrc, machSrc]} />
+        <TopBar title={PAGES[route]} subtitle={subtitle} sources={isTicketPage ? [tickSrc] : [planSrc, machSrc]} showSources={route === 'edit'} />
         {M && !isTicketPage && bad > 0 && route !== 'check' && (
           <div className="notice">{bad} scheduled style{bad > 1 ? 's have' : ' has'} no machine layout and {bad > 1 ? 'are' : 'is'} counted as zero. <a href="#check">See which</a></div>
         )}

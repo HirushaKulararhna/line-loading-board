@@ -106,11 +106,11 @@ function SourceChip({ src }) {
   );
 }
 
-export function TopBar({ title, subtitle, sources }) {
+export function TopBar({ title, subtitle, sources, showSources = false }) {
   return (
     <div className="top">
       <div><h1>{title}</h1><div className="sub">{subtitle}</div></div>
-      <div className="src">{sources.map(s => <SourceChip key={s.label} src={s} />)}</div>
+      <div className={'src' + (showSources ? ' show' : '')}>{sources.map(s => <SourceChip key={s.label} src={s} />)}</div>
     </div>
   );
 }
