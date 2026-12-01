@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import * as XLSX from 'xlsx';
 import StackBar from '../components/StackBar';
 import TypeDrawer from '../components/TypeDrawer';
 import { compareFleet, fleetTotals, nm } from '../lib/machines';
@@ -46,6 +47,44 @@ export default function Summary({ M, C, machines, onOpenStyle }) {
   const toRent = rows.reduce((a, r) => a + Math.max(0, r.need - r.owned), 0);
   const bad = from > to;
 
+  // Excel report of what is on the page: the chosen dates, the totals, every machine type the plan needs, and the types it does not use
+  const downloadReport = () => {
+    const status = r => !r.need ? 'not in plan' : !r.found ? 'name not found' : r.short > 0 ? `rent ${r.short} more` : `${r.gap} extra`;
+    const need = cmp.rows.filter(r => r.need > 0).sort((a, b) => b.short - a.short || b.need - a.need);
+    const olAll = need.filter(isOL).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const sum = (list, k) => list.reduce((a, r) => a + r[k], 0);
+    const head = ['Machine type', 'Purchased', 'Rented', 'Required', 'Peak day', 'To rent', 'Result'];
+    const line = r => [r.name, r.owned, r.rented, r.need, fmtDay(r.peakDate), Math.max(0, r.need - r.owned) || '', status(r)];
+    const body = [];
+    need.forEach(r => {
+      if (!isOL(r)) body.push(line(r));
+      else if (r === need.find(isOL)) {
+        olAll.forEach(o => body.push(line(o)));
+        if (olAll.length > 1) body.push(['OVER LOCK – all types together', sum(olAll, 'owned'), sum(olAll, 'rented'), sum(olAll, 'need'), '', olAll.reduce((a, r) => a + Math.max(0, r.need - r.owned), 0) || '', sum(olAll, 'short') ? `rent ${sum(olAll, 'short')} more` : '']);
+      }
+    });
+    const toRentAll = need.reduce((a, r) => a + Math.max(0, r.need - r.owned), 0);
+    const rows = [
+      ['Machine summary report'],
+      [`Plan dates: ${fmtDay(dates[0] || from)} to ${fmtDay(dates[dates.length - 1] || to)} (${dates.length} plan days)`],
+      [`Created: ${new Date().toLocaleString()}`],
+      [],
+      ['Purchased machines', t.owned], ['Rented machines', t.rented], ['Machines required', sum(need, 'need')], ['Machines to rent', toRentAll], ['More to rent beyond rented', lack],
+      [],
+      head, ...body,
+      ['Types the plan uses', planOwned, planRented, sum(need, 'need'), '', toRentAll, lack ? `rent ${lack} more` : ''],
+      ['Other types (not in plan)', otherOwned, otherRented],
+      ['All our machines', planOwned + otherOwned, planRented + otherRented],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 42 }, { wch: 11 }, { wch: 9 }, { wch: 10 }, { wch: 10 }, { wch: 9 }, { wch: 16 }];
+    const other2 = [['Machine type (not used by the plan in these dates)', 'Purchased', 'Rented', 'Total'], ...otherSorted.map(r => [r.name, r.owned, r.rented, r.owned + r.rented])];
+    const ws2 = XLSX.utils.aoa_to_sheet(other2); ws2['!cols'] = [{ wch: 52 }, { wch: 11 }, { wch: 9 }, { wch: 9 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Machine summary'); XLSX.utils.book_append_sheet(wb, ws2, 'Not in plan');
+    XLSX.writeFile(wb, `machine-summary_${dates[0] || from}_to_${dates[dates.length - 1] || to}.xlsx`);
+  };
+
   return (
     <>
       <div className="card" style={{ marginBottom: 14 }}>
@@ -59,6 +98,7 @@ export default function Summary({ M, C, machines, onOpenStyle }) {
             <button aria-pressed={false} onClick={() => quick(14)}>Next 2 weeks</button>
             <button aria-pressed={false} onClick={() => { setFrom(first); setTo(last); }}>Whole plan</button>
           </div>
+          <button className="btn" disabled={bad || !dates.length} onClick={downloadReport}>Download report (Excel)</button>
         </div>
         {bad ? <div className="notice" style={{ marginBottom: 0 }}>"From" is after "To". Please fix the dates.</div>
           : <div className="muted">Showing {fmtDay(dates[0] || from)} to {fmtDay(dates[dates.length - 1] || to)} · {dates.length} plan days</div>}
