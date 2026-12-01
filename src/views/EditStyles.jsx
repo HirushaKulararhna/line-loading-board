@@ -54,7 +54,8 @@ export default function EditStyles({ M, src }) {
     <>
       {!src.canWrite && (
         <div className="notice">
-          To save straight into your Excel file, link the plan file first: click <b>Change plan file</b> at the top, then <b>Pick a file from my computer</b>, and choose your plan.xlsx (the one in <b>public/data</b>). Use Chrome or Edge on a computer.
+          To save straight into your Excel file, link the plan file first: click the button below and choose your plan.xlsx (the one in <b>public/data</b>). Use Chrome or Edge on a computer.{' '}
+          {src.linkFile && <button className="btn" onClick={src.linkFile}>Pick a file from my computer</button>}<br />
           Until then you can still use <b>Download updated file</b> below.
         </div>
       )}

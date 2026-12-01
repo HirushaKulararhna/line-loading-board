@@ -28,7 +28,7 @@ export default function Mechanics({ T }) {
         <h2>Hours each mechanic worked, per day</h2>
         <div className="sub">Hours of repair time on the tickets they completed. The small number in brackets is how many tickets that was (tkt = tickets). Darker means more hours. Most hours first. Click a mechanic's name to see all their tickets.</div>
         <div className="twrap">
-          <table className="sumtable">
+          <table>
             <thead><tr>
               <th className="l">Mechanic</th>
               {H.dates.map(d => { const x = dt(d); return <th key={d}>{fmtDay(d)}<br />{WD[x.getDay()]}</th>; })}
