@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import ApprovalDrawer from '../components/ApprovalDrawer';
 import DateRange from '../components/DateRange';
+import OpenTickets from '../components/OpenTickets';
 import { fmtDay } from '../lib/model';
 import { PENDING, approvals, fmtMin, fmtStamp } from '../lib/tickets';
 
@@ -38,7 +39,7 @@ export default function Approvals({ T }) {
                   <td className="mono">{fmtMin(s.longest)}</td>
                 </tr>
               ))}
-              {!A.sups.length && <tr><td colSpan={6}><div className="empty">No approved tickets in these dates.</div></td></tr>}
+              {!A.sups.length && <tr><td colSpan={6}><div className="empty">No approved tickets in these dates. If the report only has open tickets, export the Detailed Ticket Info Report again with a wider date range.</div></td></tr>}
             </tbody>
           </table>
         </div>
@@ -67,6 +68,7 @@ export default function Approvals({ T }) {
       )}
       <p className="muted" style={{ marginTop: 12 }}>Approval time is the "Approval Time" the ticket system recorded.</p>
       {open && <ApprovalDrawer name={open} tickets={A.done} from={from} to={to} onClose={() => setOpen(null)} />}
+      {!A.sups.length && <OpenTickets T={T} />}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import MechanicDrawer from '../components/MechanicDrawer';
 import DateRange from '../components/DateRange';
+import OpenTickets from '../components/OpenTickets';
 import { WD, dt, fmtDay } from '../lib/model';
 import { hours, mechanicHours } from '../lib/tickets';
 
@@ -44,7 +45,7 @@ export default function Mechanics({ T }) {
                   <td className="mono">{r.workDays ? hours(r.total / r.workDays) : '–'}</td>
                 </tr>
               ))}
-              {!H.rows.length && <tr><td className="l" colSpan={H.dates.length + 4}><div className="empty">No repairs finished in these dates.</div></td></tr>}
+              {!H.rows.length && <tr><td className="l" colSpan={H.dates.length + 4}><div className="empty">No repairs finished in these dates. If the report only has open tickets, export the Detailed Ticket Info Report again with a wider date range.</div></td></tr>}
             </tbody>
             <tfoot><tr>
               <td className="l">All mechanics</td>
@@ -56,6 +57,7 @@ export default function Mechanics({ T }) {
         <p className="muted" style={{ marginTop: 12 }}>Hours are the "Repair Time" written on each ticket. They are counted on the day the repair finished. Tickets still being repaired are not included yet. "0.0" means the ticket was completed but no repair time was written on it.</p>
       </div>
       {open && <MechanicDrawer name={open} tickets={T.tickets} from={from} to={to} onClose={() => setOpen(null)} />}
+      {!H.rows.length && <OpenTickets T={T} />}
     </>
   );
 }
