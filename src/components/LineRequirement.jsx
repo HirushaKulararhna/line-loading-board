@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { nm } from '../lib/machines';
 
 const lineName = n => (/^\d+$/.test(n) ? `Line ${n}` : n);
 const FIELDS = ['need', 'owned', 'rented', 'usable', 'short', 'extra'];
@@ -17,10 +18,12 @@ const Cells = ({ r, unknown }) => FIELDS.map((f, i) => (
 export default function LineRequirement({ cards }) {
   const planned = cards.filter(c => c.s.planned);
   const [pick, setPick] = useState('');
+  const [q, setQ] = useState('');
   const one = planned.find(c => c.name === pick);
+  const match = r => !q.trim() || nm(r.name).includes(nm(q));
   const rows = one
-    ? one.s.rows.filter(r => r.need > 0 || r.usable > 0).sort((a, b) => b.short - a.short || b.need - a.need || b.usable - a.usable)
-    : planned.map(c => ({ key: c.name, ...totals(c.s.rows) }));
+    ? one.s.rows.filter(r => (r.need > 0 || r.usable > 0) && match(r)).sort((a, b) => b.short - a.short || b.need - a.need || b.usable - a.usable)
+    : planned.map(c => ({ key: c.name, ...totals(c.s.rows.filter(match)) })).filter(r => !q.trim() || r.need || r.usable);
   const t = totals(rows);
   if (!planned.length) return null;
   return (
@@ -30,10 +33,17 @@ export default function LineRequirement({ cards }) {
           <h2>Machine requirement {one ? `on ${lineName(one.name)}` : 'by line'}</h2>
           <div className="sub">"Required" is the most machines of a type the plan uses on one day in the chosen dates. {one ? '' : 'Pick a line to see each machine sub-category. Extra machines of one type do not cover a shortage of another.'}</div>
         </div>
-        <select className="search" value={one ? one.name : ''} onChange={e => setPick(e.target.value)} aria-label="Choose a line">
-          <option value="">All lines</option>
-          {planned.map(c => <option key={c.name} value={c.name}>{lineName(c.name)}</option>)}
-        </select>
+      </div>
+      <div className="lrbar">
+        <div className="lrchips" role="group" aria-label="Choose a line">
+          <button className="lrchip" aria-pressed={!one} onClick={() => setPick('')}>All lines</button>
+          {planned.map(c => <button key={c.name} className="lrchip" aria-pressed={one === c} onClick={() => setPick(c.name)}>{lineName(c.name)}</button>)}
+        </div>
+        <div className="lrsearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search machine sub-category" aria-label="Search machine sub-category" />
+          {q && <button onClick={() => setQ('')} aria-label="Clear search">✕</button>}
+        </div>
       </div>
       <div className="twrap">
         <table className="sumtable">
@@ -45,7 +55,7 @@ export default function LineRequirement({ cards }) {
                 <Cells r={r} unknown={one && r.need > 0 && !r.known} />
               </tr>
             ))}
-            {!rows.length && <tr><td className="l" colSpan={7}><div className="empty">Nothing planned and no machines on this line.</div></td></tr>}
+            {!rows.length && <tr><td className="l" colSpan={7}><div className="empty">{q.trim() ? 'No machine sub-category matches.' : 'Nothing planned and no machines on this line.'}</div></td></tr>}
           </tbody>
           <tfoot><tr><td className="l">Total</td><Cells r={t} /></tr></tfoot>
         </table>
