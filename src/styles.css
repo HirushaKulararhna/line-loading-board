@@ -414,3 +414,31 @@ tr.rt-special td.mono:nth-child(6){color:#5b2fb8;font-weight:700}
 @media (max-width:820px){.seg{max-width:100%;flex-wrap:wrap;border-radius:14px}.seg button{flex:1 1 auto}}
 @media (max-width:820px){.navb{font-size:24px;line-height:1;padding:6px 16px!important}.dnav>div{flex:1}.sumtable .sm{display:block}}
 @media (max-width:820px){.kpi b{font-size:24px}.twrap table.left th,.twrap table.left td{padding:8px 4px;font-size:13px;white-space:normal;line-height:1.25}.twrap table.left th{height:auto}.twrap table.left .linkcell{font-size:14.5px}}
+
+/* styles page: missing machine requirement alert */
+.missbox{background:var(--card,#fff);border:1px solid #f0c987;border-left:5px solid var(--alert);border-radius:12px;margin-bottom:16px;overflow:hidden;box-shadow:0 1px 3px rgba(20,30,70,.06)}
+.missbox .mhead{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--warn-soft)}
+.missbox .mico{flex:none;width:34px;height:34px;border-radius:50%;background:var(--alert);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center}
+.missbox .mtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--ink,#1c2140)}
+.missbox .mtxt b{font-size:17px}
+.missbox .mtxt span{font-size:14.5px;color:var(--muted)}
+.missbox .btn{flex:none;text-decoration:none;white-space:nowrap}
+.missbox .mrow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(100px,1.4fr) auto auto;gap:6px 14px;align-items:center;padding:10px 18px;border-top:1px solid var(--line)}
+.missbox .mst{font-size:16px}
+.missbox .mwhere,.missbox .mwhen{color:var(--muted);font-size:15px}
+.missbox .pill{white-space:nowrap}
+@media (max-width:820px){
+  .missbox .mhead{flex-wrap:wrap;padding:12px 14px}
+  .missbox .mtxt{flex-basis:calc(100% - 50px)}
+  .missbox .btn{width:100%;text-align:center}
+  .missbox .mrow{grid-template-columns:1fr auto;padding:10px 14px}
+  .missbox .mwhere{grid-column:1}
+  .missbox .mwhen{grid-column:2;grid-row:2}
+  .missbox .pill{grid-column:2;grid-row:1;justify-self:end}
+}
+
+/* clicking the brand reloads the app */
+.brandbtn{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:10px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.brandbtn:hover{background:var(--primary-soft)}
+.brandbtn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.brand .menuclose{margin-left:auto}

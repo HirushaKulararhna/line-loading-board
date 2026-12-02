@@ -64,8 +64,10 @@ export function Rail({ route, badges = {} }) {
       {open && <div className="rscrim" onClick={() => setOpen(false)} />}
       <aside className={'rail' + (open ? ' open' : '')}>
         <div className="brand">
-          <div className="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h10M4 17h16" /></svg></div>
-          Line Loading
+          <button className="brandbtn" onClick={() => location.reload()} title="Reload the app" aria-label="Line Loading, reload the app">
+            <span className="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h10M4 17h16" /></svg></span>
+            Line Loading
+          </button>
           <button className="menuclose" onClick={() => setOpen(false)} aria-label="Close menu">✕</button>
         </div>
         <nav aria-label="Sections">
