@@ -1,9 +1,19 @@
+import { useState } from 'react';
 import { RangeToggle } from '../components/Chrome';
+import { downloadMachinesPdf } from '../lib/machinesPdf';
 import { WD, dt, norm, visibleDates } from '../lib/model';
 
 export default function Machines({ M, C, range, setRange, q, setQ }) {
   const ds = visibleDates(M, range), hasInv = Object.keys(M.inventory).length > 0;
   const rows = M.machines.filter(m => ds.some(d => C.perDay[d][m]) && (!q || norm(m).includes(norm(q))));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const pdf = async () => {
+    setBusy(true); setErr('');
+    try { await downloadMachinesPdf({ M, C, ds, rows, search: q }); }
+    catch (e) { setErr('Could not make the PDF. Reload the page and try again. (' + e.message + ')'); }
+    setBusy(false);
+  };
   return (
     <div className="card">
       <div className="row">
@@ -11,8 +21,10 @@ export default function Machines({ M, C, range, setRange, q, setQ }) {
         <div className="row" style={{ margin: 0 }}>
           <input className="search" placeholder="Search machine" value={q} onChange={e => setQ(e.target.value)} aria-label="Search machine" />
           <RangeToggle range={range} setRange={setRange} />
+          <button className="btn" onClick={pdf} disabled={busy || !rows.length || !ds.length}>{busy ? 'Making PDF…' : 'Download PDF'}</button>
         </div>
       </div>
+      {err && <div className="notice">{err}</div>}
       <div className="twrap">
         <table>
           <thead><tr>
