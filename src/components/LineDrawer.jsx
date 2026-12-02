@@ -35,14 +35,14 @@ export default function LineDrawer({ line, M, C, machines, opts, setOpts, range,
               {rows.map(r => (
                 <tr key={r.key}><td className="l" title={r.name}>{r.name}</td><td className="mono">{r.owned || ''}</td><td className="mono">{r.rented || ''}</td><td className="mono"><b>{r.usable || ''}</b></td>
                   {s.planned && <td className="mono">{r.need || ''}</td>}
-                  {s.planned && <td>{!r.need ? '' : !r.found ? <span className="pill w">none on line</span> : r.short > 0 ? <span className="pill bad">need {r.short} more</span> : <span className="pill in">ok</span>}</td>}</tr>
+                  {s.planned && <td>{!r.need ? '' : !r.known ? <span className="pill w">name not found</span> : r.short > 0 ? <span className="pill bad">need {r.short} more</span> : <span className="pill in">ok</span>}</td>}</tr>
               ))}
               {!rows.length && <tr><td className="l" colSpan={6}><div className="empty">No machines on this line.</div></td></tr>}
             </tbody>
           </table>
         </div>
         <p style={{ marginTop: 14 }}><button className="btn" onClick={() => onShowMachines(line)}>Show all {recs.length} machines on this line</button></p>
-        {s.planned && <p className="sub">"None on line" means the plan needs that machine type on this line but no machine of that type is registered here. Spare machines are listed under Unassigned.</p>}
+        {s.planned && <p className="sub">"Name not found" means the plan's machine name is not in the machine list at all, so it is not counted. Spare machines are listed under Unassigned.</p>}
       </aside>
     </div>
   );

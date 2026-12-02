@@ -154,7 +154,10 @@ export function lineModules(M, line) { return M.modules.filter(m => moduleLineKe
 export function lineSummary(M, C, dates, list, opts, line) {
   const mods = lineModules(M, line);
   const supply = supplyTable(list, opts, nm(line));
-  const rows = compareRows(mods.length ? demandFor(M, C, dates, mods) : new Map(), supply);
+  // a type with none on this line is still "short" if the machine list knows that type; unknown names are only flagged
+  const known = new Set(list.filter(r => r.purchase !== 'Test').map(r => r.key));
+  const rows = compareRows(mods.length ? demandFor(M, C, dates, mods) : new Map(), supply)
+    .map(r => ({ ...r, known: known.has(r.key), short: known.has(r.key) ? Math.max(0, r.need - r.usable) : 0, extra: Math.max(0, r.usable - r.need) }));
   const owned = rows.reduce((a, r) => a + r.owned, 0), rented = rows.reduce((a, r) => a + r.rented, 0);
   const styles = [...new Set(mods.flatMap(m => dates.map(d => M.plan[m][d]).filter(Boolean)))];
   return { mods, rows, owned, rented, usable: owned + rented, short: rows.reduce((a, r) => a + r.short, 0), styles, planned: mods.length > 0 };

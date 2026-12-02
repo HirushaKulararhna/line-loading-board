@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import StackBar from '../components/StackBar';
+import LineRequirement from '../components/LineRequirement';
 import { FleetOptions } from './Fleet';
 import { RangeToggle } from '../components/Chrome';
 import { linesOf, lineModules, lineSummary } from '../lib/machines';
@@ -18,6 +19,7 @@ export default function Lines({ M, C, machines, opts, setOpts, range, setRange, 
         <FleetOptions opts={opts} setOpts={setOpts} />
       </div>
       {orphan.length > 0 && <div className="notice">Plan modules with no matching line in the machine list: <b>{orphan.join(', ')}</b>. To match them, add them under lineAliases in src/config.js.</div>}
+      <LineRequirement cards={cards} />
       <div className="cards">
         {cards.map(({ name, recs, s }) => {
           const owned = recs.filter(r => r.purchase === 'Owned').length, rented = recs.filter(r => r.purchase === 'Rented').length;
