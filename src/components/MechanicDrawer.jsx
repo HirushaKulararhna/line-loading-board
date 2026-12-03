@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import DateRange from './DateRange';
 import { fmtDay } from '../lib/model';
 import { fmtMin, fmtStamp, hours, isSpecial } from '../lib/tickets';
 
@@ -6,7 +7,9 @@ import { fmtMin, fmtStamp, hours, isSpecial } from '../lib/tickets';
 const speed = m => (!m ? '' : m > 60 ? 'rt-red' : m >= 45 ? 'rt-orange' : 'rt-green');
 
 // Side panel: every ticket one mechanic completed in the chosen dates.
-export default function MechanicDrawer({ name, tickets, from, to, onClose }) {
+// It starts with the page's dates; changing them here only changes this panel.
+export default function MechanicDrawer({ name, tickets, from: pageFrom, to: pageTo, min, max, onClose }) {
+  const [from, setFrom] = useState(pageFrom), [to, setTo] = useState(pageTo);
   useEffect(() => {
     const f = e => { if (e.key === 'Escape') onClose(); };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
@@ -24,6 +27,10 @@ export default function MechanicDrawer({ name, tickets, from, to, onClose }) {
           <div><h2 style={{ margin: 0 }}>{name}</h2><div className="sub" style={{ marginBottom: 0 }}>Tickets completed, {fmtDay(from)} to {fmtDay(to)}</div></div>
           <button className="btn ghost" onClick={onClose} autoFocus>Close</button>
         </div>
+
+        <DateRange from={from} to={to} setFrom={setFrom} setTo={setTo} min={min} max={max}
+          onAll={() => { setFrom(min); setTo(max); }} onLast={() => { setFrom(max); setTo(max); }}
+          note={`Showing repairs finished from ${fmtDay(from)} to ${fmtDay(to)}`} />
 
         <div className="kpis" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))' }}>
           <div className="card kpi"><small>Tickets</small><b>{list.length}</b><span>completed</span></div>

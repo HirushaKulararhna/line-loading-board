@@ -56,7 +56,7 @@ export default function Mechanics({ T }) {
         </div>
         <p className="muted" style={{ marginTop: 12 }}>Hours are the "Repair Time" written on each ticket. They are counted on the day the repair finished. Tickets still being repaired are not included yet. "0.0" means the ticket was completed but no repair time was written on it.</p>
       </div>
-      {open && <MechanicDrawer name={open} tickets={T.tickets} from={from} to={to} onClose={() => setOpen(null)} />}
+      {open && <MechanicDrawer name={open} tickets={T.tickets} from={from} to={to} min={T.firstDay} max={T.lastDay} onClose={() => setOpen(null)} />}
       {!H.rows.length && <OpenTickets T={T} />}
     </>
   );
