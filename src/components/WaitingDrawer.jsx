@@ -3,9 +3,8 @@ import CONFIG from '../config';
 import { fmtMin, fmtStamp, lineList } from '../lib/tickets';
 
 // Same limits as the Approval time popup (src/config.js): green = quick, orange = in between, red = waited too long
-const { greenUnderMin, redOverMin } = CONFIG.approvalColors;
-const speed = m => (m < greenUnderMin ? 'rt-green' : m <= redOverMin ? 'rt-orange' : 'rt-red');
-const hrs = m => `${+(m / 60).toFixed(1)} h`;
+const { greenUpToMin, redOverMin } = CONFIG.approvalColors;
+const speed = m => (m > redOverMin ? 'rt-red' : m > greenUpToMin ? 'rt-orange' : 'rt-green');
 
 // Side panel: every repaired ticket one supervisor has not approved yet.
 export default function WaitingDrawer({ name, pending, asOf, onClose }) {
@@ -32,9 +31,9 @@ export default function WaitingDrawer({ name, pending, asOf, onClose }) {
         </div>
 
         <div className="rtkey">
-          <span><i className="rt-green" /> Under {hrs(greenUnderMin)}</span>
-          <span><i className="rt-orange" /> {hrs(greenUnderMin)} to {hrs(redOverMin)}</span>
-          <span><i className="rt-red" /> Over {hrs(redOverMin)}</span>
+          <span><i className="rt-green" /> {fmtMin(greenUpToMin)} or less</span>
+          {redOverMin > greenUpToMin && <span><i className="rt-orange" /> {fmtMin(greenUpToMin)} to {fmtMin(redOverMin)}</span>}
+          <span><i className="rt-red" /> Over {fmtMin(redOverMin)}</span>
         </div>
 
         <div className="twrap" style={{ maxHeight: 'none' }}>

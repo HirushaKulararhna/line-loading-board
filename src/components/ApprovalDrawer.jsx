@@ -4,9 +4,8 @@ import { fmtDay } from '../lib/model';
 import { fmtMin, fmtStamp } from '../lib/tickets';
 
 // Approval-time colour (change the limits in src/config.js): green = quick, orange = in between, red = slow
-const { greenUnderMin, redOverMin } = CONFIG.approvalColors;
-const speed = m => (m < greenUnderMin ? 'rt-green' : m <= redOverMin ? 'rt-orange' : 'rt-red');
-const hrs = m => (m % 60 ? `${m / 60}`.replace(/(\.\d)\d+/, '$1') : `${m / 60}`) + ' h';
+const { greenUpToMin, redOverMin } = CONFIG.approvalColors;
+const speed = m => (m > redOverMin ? 'rt-red' : m > greenUpToMin ? 'rt-orange' : 'rt-green');
 
 // Side panel: every ticket one supervisor approved in the chosen dates.
 export default function ApprovalDrawer({ name, tickets, from, to, onClose }) {
@@ -33,9 +32,9 @@ export default function ApprovalDrawer({ name, tickets, from, to, onClose }) {
         </div>
 
         <div className="rtkey">
-          <span><i className="rt-green" /> Under {hrs(greenUnderMin)}</span>
-          <span><i className="rt-orange" /> {hrs(greenUnderMin)} to {hrs(redOverMin)}</span>
-          <span><i className="rt-red" /> Over {hrs(redOverMin)}</span>
+          <span><i className="rt-green" /> {fmtMin(greenUpToMin)} or less</span>
+          {redOverMin > greenUpToMin && <span><i className="rt-orange" /> {fmtMin(greenUpToMin)} to {fmtMin(redOverMin)}</span>}
+          <span><i className="rt-red" /> Over {fmtMin(redOverMin)}</span>
         </div>
 
         <div className="twrap" style={{ maxHeight: 'none' }}>

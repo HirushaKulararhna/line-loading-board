@@ -25,9 +25,10 @@ export default {
     projectPollSeconds: 3,
   },
 
-  // Colours in the supervisor popup (Approval time page), in minutes:
-  // under greenUnderMin = green, up to redOverMin = orange, more than redOverMin = red
-  approvalColors: { greenUnderMin: 90, redOverMin: 120 },
+  // Colours in the supervisor popups (Approval time and Waiting pages), in minutes:
+  // up to greenUpToMin = green, up to redOverMin = orange, more than redOverMin = red
+  // (both the same number = no orange)
+  approvalColors: { greenUpToMin: 30, redOverMin: 30 },
 
   // Special machines: their repairs / approvals normally take up to about 2 hours, so they get their own
   // purple colour in the ticket popups instead of red. Use the machine sub-category name.
