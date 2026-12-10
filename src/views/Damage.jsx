@@ -75,12 +75,13 @@ export default function Damage({ system, manual }) {
         </div>
         <div className="twrap">
           <table className="sumtable">
-            <thead><tr><th className="l">SO / style</th><th>Finishing in</th><th>Finishing out</th><th>System defects</th><th>Sheet damage</th><th>Received back</th><th>Pending</th><th>Difference</th><th>Result</th></tr></thead>
+            <thead><tr><th className="l">SO / style</th><th>Finishing in</th><th>Finishing WIP</th><th>Finishing out</th><th>System defects</th><th>Sheet damage</th><th>Received back</th><th>Pending</th><th>Difference</th><th>Result</th></tr></thead>
             <tbody>
               {list.map(r => (
                 <tr key={r.key}>
                   <td className="l" title={r.colors.join(', ')}>{r.so}{r.style && <span className="muted"> · {r.style} · {r.buyer}</span>}</td>
                   <td className="mono" data-l="Finishing in">{n(r.finIn)}</td>
+                  <td className="mono" data-l="Finishing WIP">{n(r.finWip)}</td>
                   <td className="mono" data-l="Finishing out">{n(r.finOut)}</td>
                   <td className="mono" data-l="System defects"><b>{n(r.defect)}</b></td>
                   <td className="mono" data-l="Sheet damage">{n(r.damage)}</td>
@@ -90,7 +91,7 @@ export default function Damage({ system, manual }) {
                   <td><span className={'pill ' + STATUS[r.status][0]}>{STATUS[r.status][1]}</span></td>
                 </tr>
               ))}
-              {!list.length && <tr><td className="l" colSpan={9}><div className="empty">Nothing to show.</div></td></tr>}
+              {!list.length && <tr><td className="l" colSpan={10}><div className="empty">Nothing to show.</div></td></tr>}
             </tbody>
           </table>
         </div>

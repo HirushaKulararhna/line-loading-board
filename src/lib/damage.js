@@ -58,7 +58,7 @@ const SYS = {
   buyer: 'buyer', facility: 'facility', style: 'style', so: 'po', color: 'color', order: 'order quantity',
   sewOut: 'sewing line out total', sewReject: 'sewing rejection total', sewDef: 'sewing remaining defectives total',
   finIn: 'finishing line in total', finInToday: 'finishing line in today', finOut: 'finishing line out total', finOutToday: 'finishing line out today',
-  reject: 'finishing rejection total', defect: 'finishing remaining defectives total',
+  finWip: 'finishing wip', reject: 'finishing rejection total', defect: 'finishing remaining defectives total',
 };
 const TEXT = ['buyer', 'facility', 'style', 'so', 'color'];
 
@@ -86,7 +86,7 @@ export function finishingFromWorkbook(XLSX, wb, source) {
 
 /* ---------- compare the two, SO number by SO number ---------- */
 const SUMS = ['damage', 'toSew', 'toWash', 'repair', 'recv', 'returned'];
-const SYS_SUMS = ['order', 'finIn', 'finOut', 'finOutToday', 'finInToday', 'reject', 'defect', 'sewDef'];
+const SYS_SUMS = ['order', 'finIn', 'finWip', 'finOut', 'finOutToday', 'finInToday', 'reject', 'defect', 'sewDef'];
 
 export function compareDamage(system, manual) {
   const map = new Map();
