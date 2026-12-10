@@ -3,6 +3,7 @@ import CONFIG from './config';
 import { buildModel, modelFromWorkbook } from './lib/model';
 import { machinesFromWorkbook, parseMachines } from './lib/machines';
 import { ticketsFromWorkbook } from './lib/tickets';
+import { damageFromWorkbook, finishingFromWorkbook } from './lib/damage';
 
 const queryId = () => new URLSearchParams(location.search).get('sheet') || '';
 
@@ -30,4 +31,16 @@ export const TICKET_SPEC = {
   googleId: () => '', tabs: [],
   fromWorkbook: (XLSX, wb, name) => ticketsFromWorkbook(XLSX, wb, name),
   fromRows: () => { throw new Error('Tickets are read from an Excel file only.'); },
+};
+
+const excelOnly = () => { throw new Error('This is read from an Excel file only.'); };
+export const DAMAGE_SPEC = {
+  key: 'damage', label: 'Damage',
+  projectFile: CONFIG.finishing.damageFile, pollSeconds: CONFIG.finishing.projectPollSeconds,
+  googleId: () => '', tabs: [], fromWorkbook: damageFromWorkbook, fromRows: excelOnly,
+};
+export const FINISHING_SPEC = {
+  key: 'finishing', label: 'System report',
+  projectFile: CONFIG.finishing.systemFile, pollSeconds: CONFIG.finishing.projectPollSeconds,
+  googleId: () => '', tabs: [], fromWorkbook: finishingFromWorkbook, fromRows: excelOnly,
 };

@@ -25,6 +25,13 @@ export default {
     projectPollSeconds: 3,
   },
 
+  // ---------- FINISHING DAMAGE ----------
+  finishing: {
+    damageFile: 'data/damage.xlsx',    // your daily "Damage Return to Sewing" sheet
+    systemFile: 'data/finishing.xlsx', // the "Style Wise Summary Report" from the system
+    projectPollSeconds: 3,
+  },
+
   // Colours in the supervisor popups (Approval time and Waiting pages), in minutes:
   // up to greenUpToMin = green, up to redOverMin = orange, more than redOverMin = red
   // (both the same number = no orange)

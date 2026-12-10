@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDataset } from './hooks/useDataset';
-import { PLAN_SPEC, MACHINE_SPEC, TICKET_SPEC } from './sources';
+import { PLAN_SPEC, MACHINE_SPEC, TICKET_SPEC, DAMAGE_SPEC, FINISHING_SPEC } from './sources';
 import { compute, todayStr } from './lib/model';
 import { DEFAULT_OPTS, inventoryFromFleet } from './lib/machines';
 import { PAGES, HELP, Rail, TopBar } from './components/Chrome';
@@ -17,6 +17,7 @@ import Check from './views/Check';
 import Mechanics from './views/Mechanics';
 import Waiting from './views/Waiting';
 import Approvals from './views/Approvals';
+import Damage from './views/Damage';
 import StyleDrawer from './components/StyleDrawer';
 import LineDrawer from './components/LineDrawer';
 
@@ -28,10 +29,14 @@ export default function App() {
   const machSrc = useDataset(MACHINE_SPEC);
   const tickSrc = useDataset(TICKET_SPEC);
   const T = tickSrc.model;
+  const damSrc = useDataset(DAMAGE_SPEC);
+  const sysSrc = useDataset(FINISHING_SPEC);
   const machines = machSrc.model;
   const [opts, setOpts] = useState(DEFAULT_OPTS); // which machines count as usable
   const [route, setRoute] = useState(routeFromHash());
   const isTicketPage = ['mechanics', 'waiting', 'approvals'].includes(route);
+  const isDamage = route === 'damage';
+  const ownData = isTicketPage || isDamage; // pages that do not need the production plan
   const [range, setRange] = useState('two');
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState(null);
@@ -60,22 +65,25 @@ export default function App() {
 
   const bad = C ? Object.keys(C.unmapped).length : 0;
   const subtitle = HELP[route];
-  const toast = planSrc.toast || machSrc.toast || tickSrc.toast;
+  const toast = planSrc.toast || machSrc.toast || tickSrc.toast || damSrc.toast || sysSrc.toast;
   const pending = T ? T.tickets.filter(t => t.status === 'Pending for Approval').length : 0;
 
   return (
     <div className="app">
       <Rail route={route} badges={{ check: bad, waiting: pending }} />
       <main>
-        <TopBar title={PAGES[route]} subtitle={subtitle} sources={isTicketPage ? [tickSrc] : [planSrc, machSrc]} showSources={route === 'edit'} />
-        {M && !isTicketPage && bad > 0 && route !== 'check' && (
+        <TopBar title={PAGES[route]} subtitle={subtitle} sources={isTicketPage ? [tickSrc] : isDamage ? [damSrc, sysSrc] : [planSrc, machSrc]} showSources={route === 'edit'} />
+        {M && !ownData && bad > 0 && route !== 'check' && (
           <div className="notice">{bad} scheduled style{bad > 1 ? 's have' : ' has'} no machine layout and {bad > 1 ? 'are' : 'is'} counted as zero. <a href="#check">See which</a></div>
         )}
         {isTicketPage && !T && <div className="card"><div className="empty">{tickSrc.status.kind === 'err' ? 'The ticket report is not loaded yet. Click "Change tickets file" at the top and pick the Detailed Ticket Info Report you downloaded.' : 'Loading tickets…'}</div></div>}
+        {isDamage && !sysSrc.model && <div className="card"><div className="empty">{sysSrc.status.kind === 'err' ? sysSrc.status.text : 'Loading the system report…'}</div></div>}
+        {isDamage && damSrc.status.kind === 'err' && <div className="notice">{damSrc.status.text}</div>}
+        {isDamage && sysSrc.model && <Damage system={sysSrc.model} manual={damSrc.model} />}
         {T && route === 'mechanics' && <Mechanics T={T} />}
         {T && route === 'waiting' && <Waiting T={T} />}
         {T && route === 'approvals' && <Approvals T={T} />}
-        {!isTicketPage && !M && <div className="card"><div className="empty">{planSrc.status.kind === 'err' ? planSrc.status.text : 'Loading your plan…'}</div></div>}
+        {!ownData && !M && <div className="card"><div className="empty">{planSrc.status.kind === 'err' ? planSrc.status.text : 'Loading your plan…'}</div></div>}
         {M && route === 'overview' && <Overview M={M} C={C} range={range} setRange={setRange} selDate={selDate} setSelDate={setPicked} onOpenStyle={setOpenCode} />}
         {M && route === 'schedule' && <Schedule M={M} C={C} range={range} setRange={setRange} onOpenStyle={setOpenCode} />}
         {M && route === 'machines' && <Machines M={M} C={C} range={range} setRange={setRange} q={q} setQ={setQ} />}
