@@ -460,3 +460,21 @@ tr.rt-special td.mono:nth-child(6){color:#5b2fb8;font-weight:700}
   .lrchip{flex:none}
   .lrsearch{max-width:none}
 }
+
+/* finishing dashboard */
+.dbhead{margin:6px 0 10px;font-size:20px}
+.dbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-bottom:14px;align-items:start}
+.dbcard{min-width:0}
+.dbrow{display:grid;grid-template-columns:minmax(70px,34%) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:16px}
+.dbrow:hover{background:var(--bg)}
+.dblab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dbtrack{display:flex;gap:2px;height:16px;border-left:1px solid var(--line2)}
+.dbtrack i{height:100%;min-width:2px}
+.dbtrack i:last-child{border-radius:0 4px 4px 0}
+.dbf.a{background:#2a78d6}.dbf.b{background:#eb6834}
+.dbval{font-size:15px;text-align:right;min-width:52px}
+.dbkey{display:flex;gap:16px;font-size:15px;margin-bottom:8px}
+.dbkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+@media (max-width:760px){.dbgrid{grid-template-columns:minmax(0,1fr)}}
+.sumtable th.l ~ th.l,.sumtable td.so{text-align:left}
+@media (max-width:760px){.sumtable td.so{grid-column:1/-1}}

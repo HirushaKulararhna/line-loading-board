@@ -34,6 +34,8 @@ export function damageFromWorkbook(XLSX, wb, source) {
       date: col('date'), sewing: col('sewing line'), so: col('so no'), damage: col('damage qty'),
       toSew: col('return to sewing'), toWash: col('return to washing'), repair: col('repair qty'),
       recv: col('received qty'), recvSew: col('received qty by sewing'), recvWash: col('received qty by washing'),
+      retName: col('return name'), recvName: col('received name'),
+      recvDate: h.lastIndexOf('date') > h.indexOf('date') ? h.lastIndexOf('date') : -1,
     };
     let lastDate = '';
     for (let i = hi + 1; i < all.length; i++) {
@@ -43,9 +45,10 @@ export function damageFromWorkbook(XLSX, wb, source) {
       const e = {
         tab: name, rowNo: i + 1, date: date || lastDate, sewing: cs(get('sewing')), so: cs(get('so')),
         damage: n('damage'), toSew: n('toSew'), toWash: n('toWash'), repair: n('repair'), recv: n('recv') + n('recvSew') + n('recvWash'),
+        retName: cs(get('retName')), recvName: cs(get('recvName')), recvDate: entryDate(get('recvDate')) || '',
       };
       if (!e.so && !e.damage && !e.toSew && !e.toWash && !e.recv && !e.repair) continue;
-      e.returned = e.toSew + e.toWash || e.damage;
+      e.returned = e.toSew + e.toWash; // nothing written in the return columns = nothing returned yet
       rows.push(e);
     }
   }
@@ -84,6 +87,26 @@ export function finishingFromWorkbook(XLSX, wb, source) {
   throw new Error('System report: could not find the "Style Wise Summary Report" columns.');
 }
 
+// the SO key used for a written number: "1771" finds "1771.1" when only one SO fits
+export function matchSO(keys, text) {
+  let k = soKey(text);
+  if (k && !keys.has(k) && !k.includes('.')) {
+    const fit = [...keys.keys()].filter(x => x.split('.')[0] === k);
+    if (fit.length === 1) k = fit[0];
+  }
+  return k;
+}
+
+// full SO number, style and buyer from the system report, for each SO key
+export function soInfo(system) {
+  const map = new Map();
+  for (const s of system.rows) {
+    const k = soKey(s.so), o = map.get(k) || { so: s.so, style: s.style, buyer: s.buyer, colors: [] };
+    o.colors.push(s.color); map.set(k, o);
+  }
+  return map;
+}
+
 /* ---------- compare the two, SO number by SO number ---------- */
 const SUMS = ['damage', 'toSew', 'toWash', 'repair', 'recv', 'returned'];
 const SYS_SUMS = ['order', 'finIn', 'finWip', 'finOut', 'finOutToday', 'finInToday', 'reject', 'defect', 'sewDef'];
@@ -102,11 +125,7 @@ export function compareDamage(system, manual) {
   }
   const unmatched = [];
   for (const e of manual.rows) {
-    let k = soKey(e.so);
-    if (!map.has(k) && !k.includes('.')) { // written without ".1": use it if only one SO fits
-      const fit = [...map.keys()].filter(x => x.split('.')[0] === k);
-      if (fit.length === 1) k = fit[0];
-    }
+    const k = matchSO(map, e.so);
     const o = row(k || '?');
     if (!o.inSystem) { o.so = e.so || '(no SO number)'; unmatched.push(e); }
     o.entries++;

@@ -18,6 +18,7 @@ import Mechanics from './views/Mechanics';
 import Waiting from './views/Waiting';
 import Approvals from './views/Approvals';
 import Damage from './views/Damage';
+import FinishingDashboard from './views/FinishingDashboard';
 import StyleDrawer from './components/StyleDrawer';
 import LineDrawer from './components/LineDrawer';
 
@@ -35,7 +36,7 @@ export default function App() {
   const [opts, setOpts] = useState(DEFAULT_OPTS); // which machines count as usable
   const [route, setRoute] = useState(routeFromHash());
   const isTicketPage = ['mechanics', 'waiting', 'approvals'].includes(route);
-  const isDamage = route === 'damage';
+  const isDamage = route === 'damage' || route === 'dash';
   const ownData = isTicketPage || isDamage; // pages that do not need the production plan
   const [range, setRange] = useState('two');
   const [q, setQ] = useState('');
@@ -79,7 +80,8 @@ export default function App() {
         {isTicketPage && !T && <div className="card"><div className="empty">{tickSrc.status.kind === 'err' ? 'The ticket report is not loaded yet. Click "Change tickets file" at the top and pick the Detailed Ticket Info Report you downloaded.' : 'Loading tickets…'}</div></div>}
         {isDamage && !sysSrc.model && <div className="card"><div className="empty">{sysSrc.status.kind === 'err' ? sysSrc.status.text : 'Loading the system report…'}</div></div>}
         {isDamage && damSrc.status.kind === 'err' && <div className="notice">{damSrc.status.text}</div>}
-        {isDamage && sysSrc.model && <Damage system={sysSrc.model} manual={damSrc.model} />}
+        {route === 'damage' && sysSrc.model && <Damage system={sysSrc.model} manual={damSrc.model} />}
+        {route === 'dash' && sysSrc.model && <FinishingDashboard system={sysSrc.model} manual={damSrc.model} />}
         {T && route === 'mechanics' && <Mechanics T={T} />}
         {T && route === 'waiting' && <Waiting T={T} />}
         {T && route === 'approvals' && <Approvals T={T} />}

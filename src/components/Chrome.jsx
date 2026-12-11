@@ -13,13 +13,14 @@ const ICON = {
   approvals: <path d="M4 12l5 5L20 6" />,
   check: <path d="M12 3l9 16H3zM12 10v4M12 17h.01" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  dash: <path d="M4 4v16h16M8 16v-5M13 16V8M18 16v-9" />,
   damage: <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 9l6 6M15 9l-6 6" />,
 };
 export const PAGES = {
   overview: 'Overview', schedule: 'Schedule', styles: 'Styles', edit: 'Add / edit styles', summary: 'Machine summary',
   machines: 'Machines needed per day', fleet: 'Have vs need', lines: 'Machines by line', list: 'All machines',
   check: 'Problems to fix',
-  damage: 'Finishing damage',
+  dash: 'Finishing dashboard', damage: 'Finishing damage',
   mechanics: 'Mechanic hours', waiting: 'Waiting for approval', approvals: 'Approval time',
 };
 // Plain one-line explanation shown under each page title
@@ -34,6 +35,7 @@ export const HELP = {
   lines: 'The machines on each line. Click a line to open it.',
   list: 'The full machine register. Use the filters to find a machine.',
   check: 'Styles in the plan that have no machine layout.',
+  dash: 'Damage, pending pieces and system defects at a glance.',
   damage: 'Your finishing damage sheet compared with the system report, SO number by SO number.',
   mechanics: 'How many hours each mechanic worked on repairs, day by day.',
   waiting: 'Repaired tickets that a supervisor has not approved yet.',
@@ -43,7 +45,7 @@ const GROUPS = [
   ['Production plan', ['overview', 'schedule', 'styles', 'edit']],
   ['Machines', ['summary', 'machines', 'fleet', 'lines', 'list']],
   ['Checks', ['check']],
-  ['Finishing', ['damage']],
+  ['Finishing', ['dash', 'damage']],
   ['Breakdown tickets', ['mechanics', 'waiting', 'approvals']],
 ];
 
