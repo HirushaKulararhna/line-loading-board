@@ -1,3 +1,4 @@
+import useDamageDates from '../components/useDamageDates';
 import { fmtDay } from '../lib/model';
 import { groupEntries, soKey } from '../lib/damage';
 
@@ -36,7 +37,7 @@ function systemTop(rows, field) {
 }
 
 export default function FinishingDashboard({ system, manual }) {
-  const entries = manual ? manual.rows : [];
+  const { filter, entries } = useDamageDates(manual);
   const damage = sum(entries, 'damage'), returned = sum(entries, 'returned'), recv = sum(entries, 'recv');
   const finIn = sum(system.rows, 'finIn'), defect = sum(system.rows, 'defect');
   const group = field => groupEntries(entries, field);
@@ -46,6 +47,7 @@ export default function FinishingDashboard({ system, manual }) {
 
   return (
     <>
+      {filter}
       <div className="kpis">
         <div className="card kpi"><small>Damage in your sheet</small><b>{n(damage)}</b><span>{entries.length} lines written</span></div>
         <div className="card kpi"><small>Returned</small><b>{n(returned)}</b><span>to sewing and washing</span></div>

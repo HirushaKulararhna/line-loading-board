@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { fmtDay } from '../lib/model';
+import useDamageDates from '../components/useDamageDates';
 import { compareDamage, groupEntries, matchSO, soInfo } from '../lib/damage';
 
 const STATUS = {
@@ -92,8 +93,8 @@ function Totals({ title, sub, label, rows, fmt = x => x }) {
 
 export default function Damage({ system, manual }) {
   const [only, setOnly] = useState('diff'), [q, setQ] = useState('');
-  const entries = manual ? manual.rows : [];
-  const R = useMemo(() => compareDamage(system, { rows: entries }), [system, entries]); // eslint-disable-line
+  const { filter, entries } = useDamageDates(manual);
+  const R = compareDamage(system, { rows: entries });
   const find = q.trim().toLowerCase();
   const list = R.rows.filter(r => (only === 'all' || r.status !== 'ok') && (!find || `${r.so} ${r.style} ${r.buyer} ${r.colors.join(' ')}`.toLowerCase().includes(find)));
   const defect = sum(system.rows, 'defect'), finIn = sum(system.rows, 'finIn'), reject = sum(system.rows, 'reject');
@@ -105,7 +106,8 @@ export default function Damage({ system, manual }) {
   return (
     <>
       <div className="muted" style={{ marginBottom: 10 }}>System report date: {system.to ? fmtDay(system.to) : 'not written'} · {entries.length} line{entries.length === 1 ? '' : 's'} written in your damage sheet</div>
-      {!entries.length && <div className="notice">Your damage sheet (damage.xlsx) has no entries yet. Fill it, save it into public/data, and this page compares it with the system report.</div>}
+      {filter}
+      {!manual?.rows.length && <div className="notice">Your damage sheet (damage.xlsx) has no entries yet. Fill it, save it into public/data, and this page compares it with the system report.</div>}
       {wrongYear.length > 0 && <div className="notice">{wrongYear.length} line{wrongYear.length > 1 ? 's have' : ' has'} a date that is not in {year} (for example {fullDay(wrongYear[0].date)}, {wrongYear[0].tab}, row {wrongYear[0].rowNo}). Please check the year in the sheet.</div>}
       {R.unmatched.length > 0 && (
         <div className="notice">{R.unmatched.length} line{R.unmatched.length > 1 ? 's have' : ' has'} an SO number that is not in the system report: {R.unmatched.slice(0, 6).map(e => `${e.so || '(blank)'} (${e.tab}, row ${e.rowNo})`).join(', ')}{R.unmatched.length > 6 ? '…' : ''}</div>
