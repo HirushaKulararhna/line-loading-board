@@ -1,10 +1,13 @@
-import { fmtDay, norm, sumM, visibleDates } from '../lib/model';
+import { useState } from 'react';
+import { fmtDay, norm, sumM, todayStr, visibleDates } from '../lib/model';
 import { missingStyles } from '../lib/missing';
 export default function Styles({ M, C, q, setQ, onOpenStyle }) {
   const list = M.styles.filter(s => !q || norm(s.k).includes(norm(q)) || norm(s.p).includes(norm(q)));
-  // styles planned in the next 2 weeks that have no machine requirement (no layout row, or 0 machines)
+  // styles in the plan that have no machine requirement (no layout row, or 0 machines)
+  const [scope, setScope] = useState('all'); // 'all' = today to the end of the plan, 'two' = next 2 weeks
   const soon = visibleDates(M, 'two'); // exactly the days the Schedule page shows
-  const miss = missingStyles(M, C, soon);
+  const t = todayStr(), end = soon[soon.length - 1];
+  const miss = missingStyles(M, C, scope === 'two' ? soon : M.dates.filter(d => d >= t));
   return (
     <>
       {miss.length > 0 && (
@@ -12,8 +15,12 @@ export default function Styles({ M, C, q, setQ, onOpenStyle }) {
           <div className="mhead">
             <span className="mico" aria-hidden="true">!</span>
             <div className="mtxt">
-              <b>{miss.length} style{miss.length > 1 ? 's' : ''} running in the next 2 weeks {miss.length > 1 ? 'have' : 'has'} no machine requirement</b>
+              <b>{miss.length} style{miss.length > 1 ? 's' : ''} {scope === 'two' ? 'running in the next 2 weeks' : 'in the plan from today'} {miss.length > 1 ? 'have' : 'has'} no machine requirement</b>
               <span>The machine count for these days will be too low until you add them.</span>
+            </div>
+            <div className="seg" role="group" aria-label="Which days">
+              <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>Whole plan</button>
+              <button aria-pressed={scope === 'two'} onClick={() => setScope('two')}>Next 2 weeks</button>
             </div>
             <a className="btn" href="#edit">Add machines</a>
           </div>
@@ -28,7 +35,7 @@ export default function Styles({ M, C, q, setQ, onOpenStyle }) {
                   <div className="mrow" key={o.st}>
                     <b className="mst">{o.st}</b>
                     <span className="mwhere">{[...o.mods].join(', ')}</span>
-                    <span className="mwhen">{fmtDay(o.first)}{o.last !== o.first ? ` – ${fmtDay(o.last)}` : ''}</span>
+                    <span className="mwhen">{fmtDay(o.first)}{o.last !== o.first ? ` – ${fmtDay(o.last)}` : ''}{o.first > end && <small> · later</small>}</span>
                     <span className={'pill ' + kind}>{pill}</span>
                   </div>
                 ))}
