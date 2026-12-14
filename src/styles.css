@@ -478,3 +478,27 @@ tr.rt-special td.mono:nth-child(6){color:#5b2fb8;font-weight:700}
 @media (max-width:760px){.dbgrid{grid-template-columns:minmax(0,1fr)}}
 .sumtable th.l ~ th.l,.sumtable td.so{text-align:left}
 @media (max-width:760px){.sumtable td.so{grid-column:1/-1}}
+
+/* Schedule: styles with no machine requirement */
+.nomc{border:1px solid #f0c987;border-left:5px solid var(--alert);border-radius:12px;background:var(--warn-soft);padding:12px 14px;margin-bottom:14px}
+.nomch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink)}
+.nomch span{color:var(--muted);font-size:15px;flex:1;min-width:180px}
+.nomch .btn{text-decoration:none;white-space:nowrap}
+.nomcl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nomci{display:flex;flex-direction:column;gap:1px;text-align:left;background:var(--alert-soft);border:1px dashed var(--alert);color:var(--alert);border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit}
+.nomci b{font:600 15.5px var(--f-num)}.nomci small{font-size:12.5px;color:var(--ink2)}
+
+/* Styles page notification: the two kinds of missing requirement, side by side in their own blocks */
+.missbox .mgroup{border-top:1px solid var(--line)}
+.missbox .mgh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:10px 18px}
+.missbox .mgh b{font-size:16px}
+.missbox .mgh span{font-size:14.5px;color:var(--muted)}
+.missbox .mgn{display:inline-block;min-width:22px;text-align:center;border-radius:999px;padding:0 7px;margin-left:4px;font-size:14px;color:#fff}
+.missbox .mgroup.bad .mgh{background:var(--alert-soft);box-shadow:inset 4px 0 0 var(--alert)}
+.missbox .mgroup.bad .mgh b{color:var(--alert)}.missbox .mgroup.bad .mgn{background:var(--alert)}
+.missbox .mgroup.w .mgh{background:var(--warn-soft);box-shadow:inset 4px 0 0 var(--warn)}
+.missbox .mgroup.w .mgh b{color:var(--warn)}.missbox .mgroup.w .mgn{background:var(--warn)}
+.missbox .mgroup.bad .mst{color:var(--alert)}
+.missbox .mgroup .mrow:first-child{border-top:0}
+.missbox .mgh .mgn{color:#fff}
+@media (min-width:761px){.missbox .mrow{grid-template-columns:minmax(120px,1.2fr) minmax(100px,1.4fr) 130px 170px}.missbox .mwhen{text-align:right}.missbox .pill{justify-self:end}}

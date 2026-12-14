@@ -1,18 +1,10 @@
 import { fmtDay, norm, sumM, visibleDates } from '../lib/model';
+import { missingStyles } from '../lib/missing';
 export default function Styles({ M, C, q, setQ, onOpenStyle }) {
   const list = M.styles.filter(s => !q || norm(s.k).includes(norm(q)) || norm(s.p).includes(norm(q)));
   // styles planned in the next 2 weeks that have no machine requirement (no layout row, or 0 machines)
   const soon = visibleDates(M, 'two'); // exactly the days the Schedule page shows
-  const missing = new Map();
-  for (const mod of M.modules) for (const d of soon) {
-    const st = M.plan[mod][d]; if (!st) continue;
-    const e = C.idx.get(norm(st));
-    if (e && sumM(e.m) > 0) continue;
-    const o = missing.get(norm(st)) || { st, mods: new Set(), first: d, last: d, none: !e };
-    o.mods.add(mod); if (d < o.first) o.first = d; if (d > o.last) o.last = d;
-    missing.set(norm(st), o);
-  }
-  const miss = [...missing.values()].sort((a, b) => (a.first < b.first ? -1 : 1));
+  const miss = missingStyles(M, C, soon);
   return (
     <>
       {miss.length > 0 && (
@@ -25,16 +17,24 @@ export default function Styles({ M, C, q, setQ, onOpenStyle }) {
             </div>
             <a className="btn" href="#edit">Add machines</a>
           </div>
-          <div className="mlist">
-            {miss.map(o => (
-              <div className="mrow" key={o.st}>
-                <b className="mst">{o.st}</b>
-                <span className="mwhere">{[...o.mods].join(', ')}</span>
-                <span className="mwhen">{fmtDay(o.first)}{o.last !== o.first ? ` – ${fmtDay(o.last)}` : ''}</span>
-                <span className={'pill ' + (o.none ? 'bad' : 'w')}>{o.none ? 'Not in layout' : 'No machines entered'}</span>
+          {[
+            [miss.filter(o => o.none), 'bad', 'In the Prod Plan, but not in the Layout MC tab', 'Add the style to the Layout MC tab first, then enter its machines.', 'Not in layout'],
+            [miss.filter(o => !o.none), 'w', 'In the Layout MC tab, but no machines entered', 'The style is there, but every machine count is 0.', 'No machines entered'],
+          ].filter(g => g[0].length).map(([rows, kind, title, hint, pill]) => (
+            <div className={'mgroup ' + kind} key={kind}>
+              <div className="mgh"><b>{title} <span className="mgn">{rows.length}</span></b><span>{hint}</span></div>
+              <div className="mlist">
+                {rows.map(o => (
+                  <div className="mrow" key={o.st}>
+                    <b className="mst">{o.st}</b>
+                    <span className="mwhere">{[...o.mods].join(', ')}</span>
+                    <span className="mwhen">{fmtDay(o.first)}{o.last !== o.first ? ` – ${fmtDay(o.last)}` : ''}</span>
+                    <span className={'pill ' + kind}>{pill}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       )}
       <div className="row">
