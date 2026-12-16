@@ -11,8 +11,9 @@ export default function StyleDrawer({ code, M, C, onClose }) {
   }, [onClose]);
 
   const entry = C.idx.get(norm(code));
-  const machines = entry ? Object.entries(entry.m).sort((a, b) => b[1] - a[1]) : [];
-  const max = machines.length ? machines[0][1] : 1;
+  // same order as the machine columns in the Layout MC tab
+  const machines = entry ? Object.entries(entry.m).sort((a, b) => M.machines.indexOf(a[0]) - M.machines.indexOf(b[0])) : [];
+  const max = Math.max(1, ...machines.map(x => x[1]));
   const total = entry ? sumM(entry.m) : 0;
 
   // where this style runs: per module, first day, last day and number of days
