@@ -2,15 +2,21 @@ import { useMemo, useState } from 'react';
 import StackBar from '../components/StackBar';
 import TypeDrawer from '../components/TypeDrawer';
 import { compareFleet, fleetTotals, nm } from '../lib/machines';
-import { dt, fmtDay, todayStr, ymd } from '../lib/model';
+import { dt, fmtDay, todayStr, visibleDates, ymd } from '../lib/model';
 
 // Every registered machine counts here (owned, rented, any status) so the numbers match the machine list.
 const ALL = { rented: true, pending: true, maintenance: true };
 
-export default function Summary({ M, C, machines, onOpenStyle }) {
+export default function Summary({ M, C, range, setRange, machines, onOpenStyle }) {
   const first = M.dates[0], last = M.dates[M.dates.length - 1];
-  const [from, setFrom] = useState(first);
-  const [to, setTo] = useState(last);
+  // the dates follow the Schedule page (Next 2 weeks / Whole sheet) until other dates are picked here
+  const [custom, setCustom] = useState(null);
+  const base = visibleDates(M, range);
+  const from = custom ? custom.from : base[0] || first;
+  const to = custom ? custom.to : base[base.length - 1] || last;
+  const setFrom = v => setCustom({ from: v, to });
+  const setTo = v => setCustom({ from, to: v });
+  const follow = r => { setCustom(null); setRange(r); };
   const [q, setQ] = useState('');
   const [showOther, setShowOther] = useState(false);
   const [openKey, setOpenKey] = useState(null); // machine type whose details popup is open
@@ -23,7 +29,7 @@ export default function Summary({ M, C, machines, onOpenStyle }) {
 
   const quick = n => {
     const t0 = todayStr(), a = M.dates.find(d => d >= t0) || first, e = dt(a); e.setDate(e.getDate() + n);
-    setFrom(a); setTo(ymd(e) > last ? last : ymd(e));
+    setCustom({ from: a, to: ymd(e) > last ? last : ymd(e) });
   };
   const rows = cmp.rows.filter(r => (q ? r.registered > 0 || r.need > 0 : r.need > 0) && (!q || nm(r.name).includes(nm(q)))).sort((a, b) => b.short - a.short || b.need - a.need);
   // all OVER LOCK types (2T, 3T, 4T ...) are shown together in one block, with a total row
@@ -56,8 +62,8 @@ export default function Summary({ M, C, machines, onOpenStyle }) {
           <label className="dlabel">To <input type="date" className="search dateinp" value={to} min={first} max={last} onChange={e => e.target.value && setTo(e.target.value)} /></label>
           <div className="seg" role="group" aria-label="Quick dates">
             <button aria-pressed={false} onClick={() => quick(7)}>Next 7 days</button>
-            <button aria-pressed={false} onClick={() => quick(14)}>Next 2 weeks</button>
-            <button aria-pressed={false} onClick={() => { setFrom(first); setTo(last); }}>Whole plan</button>
+            <button aria-pressed={!custom && range === 'two'} onClick={() => follow('two')}>Next 2 weeks</button>
+            <button aria-pressed={!custom && range === 'all'} onClick={() => follow('all')}>Whole plan</button>
           </div>
         </div>
         {bad ? <div className="notice" style={{ marginBottom: 0 }}>"From" is after "To". Please fix the dates.</div>
