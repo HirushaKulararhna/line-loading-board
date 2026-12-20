@@ -39,6 +39,9 @@ export function parseTickets(rows, source) {
     repair: col('repair time'), apprTime: col('approval time'), status: col('ticket status'), repEnd: col('ticket repair end time'), end: col('end time'),
   };
   for (const [n, i] of Object.entries(c)) if (['id', 'done', 'appr', 'repair', 'apprTime', 'status', 'repEnd'].includes(n) && i < 0) throw new Error(`Ticket report: column for "${n}" not found.`);
+  // "Date Selection : 2026-12-18 - 2026-12-20" at the top of the report: only that period is used
+  const sel = rows.slice(0, hi).flat().map(cs).join(' ').match(/(\d{4}-\d{2}-\d{2})\s*-\s*(\d{4}-\d{2}-\d{2})/);
+  const inPeriod = d => !sel || (d >= sel[1] && d <= sel[2]);
   const tickets = []; let asOf = 0;
   for (let r = hi + 1; r < rows.length; r++) {
     const row = rows[r], id = cs(row[c.id]); if (!id) continue;
@@ -48,10 +51,12 @@ export function parseTickets(rows, source) {
       repairMin: num(row[c.repair]), approvalMin: num(row[c.apprTime]), status: cs(row[c.status]) || 'Unknown',
       raisedAt: stamp(row[c.raisedAt]), repairEnd: stamp(row[c.repEnd]), endAt: c.end >= 0 ? stamp(row[c.end]) : null,
     };
+    // repaired before the report period = past data, left out (a ticket still waiting for approval is kept)
+    if (t.repairEnd && !inPeriod(t.repairEnd.date) && t.status !== PENDING) continue;
     for (const s of [t.raisedAt, t.repairEnd, t.endAt]) if (s && s.min > asOf) asOf = s.min;
     tickets.push(t);
   }
-  const days = [...new Set(tickets.filter(t => t.repairEnd).map(t => t.repairEnd.date))].sort();
+  const days = [...new Set(tickets.filter(t => t.repairEnd && inPeriod(t.repairEnd.date)).map(t => t.repairEnd.date))].sort();
   return { tickets, source, asOf, firstDay: days[0] || '', lastDay: days[days.length - 1] || '' };
 }
 
