@@ -1,6 +1,6 @@
 // PDFs for the three Breakdown tickets pages. jsPDF is loaded only when a button is clicked.
 import { WD, dt, fmtDay, todayStr } from './model';
-import { approvals, fmtMin, fmtStamp, hours, mechanicHours, waiting } from './tickets';
+import { approvals, fmtMin, fmtStamp, hours, isSpecial, mechanicHours, waiting } from './tickets';
 
 const BLUE = [43, 58, 140], SOFT = [236, 238, 250], LINE = [217, 220, 234];
 const nameOf = s => s || 'Not known';
@@ -49,6 +49,29 @@ export async function downloadMechanicsPdf({ T, from, to }) {
     didParseCell: h => { if (h.section === 'body' && h.column.index > 0 && h.cell.raw !== '') h.cell.styles.fillColor = SOFT; },
   });
   S.doc.setFontSize(8).setTextColor(110).text('Hours are the "Repair Time" on each ticket, counted on the day the repair finished. Number in brackets = tickets.', 8, S.y - 3);
+
+  // every machine each mechanic repaired in these dates (same tickets as the mechanic's popup on the page)
+  S.doc.addPage(); S.y = 14;
+  S.doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(30).text('Machines repaired by each mechanic', 8, S.y + 3);
+  S.doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(110).text('Repair time colour: red = over 1 hour, orange = 45 min to 1 hour, green = under 45 min, purple = special machine (takes about 2 h).', 8, S.y + 8);
+  S.y += 12;
+  const RED = [217, 72, 43], ORANGE = [204, 120, 20], GREEN = [34, 139, 84], PURPLE = [124, 58, 190];
+  for (const m of H.rows) {
+    const list = T.tickets.filter(t => t.mechanic === m.name && t.repairEnd && t.repairEnd.date >= from && t.repairEnd.date <= to).sort((a, b) => b.repairEnd.min - a.repairEnd.min);
+    if (S.y > 175) { S.doc.addPage(); S.y = 14; }
+    heading(S, `${m.name}  -  ${list.length} ticket${list.length === 1 ? '' : 's'}, ${hours(m.total)} hours`);
+    table(S, {
+      head: [['Ticket', 'Finished', 'Machine', 'Serial', 'Line', 'Repair time', 'Status', 'Approved by']],
+      body: list.map(t => [t.id, fmtStamp(t.repairEnd.min), t.machine + (isSpecial(t.machine) ? ' (special)' : ''), t.serial || '-', t.line, t.repairMin ? fmtMin(t.repairMin) : '0 (not written)', t.status, t.approver || '-']),
+      columnStyles: { 2: { cellWidth: 70 } },
+      didParseCell: h => {
+        if (h.section !== 'body' || h.column.index !== 5) return;
+        const t = list[h.row.index], mn = t.repairMin;
+        h.cell.styles.fontStyle = 'bold';
+        h.cell.styles.textColor = isSpecial(t.machine) ? PURPLE : !mn ? [120, 120, 120] : mn > 60 ? RED : mn >= 45 ? ORANGE : GREEN;
+      },
+    });
+  }
   finish(S, `mechanic-hours_${from}_to_${to}.pdf`);
 }
 
