@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import ApprovalDrawer from '../components/ApprovalDrawer';
 import DateRange from '../components/DateRange';
 import OpenTickets from '../components/OpenTickets';
+import PdfButton from '../components/PdfButton';
+import { downloadApprovalsPdf } from '../lib/ticketsPdf';
 import { fmtDay } from '../lib/model';
 import { PENDING, approvals, fmtMin, fmtStamp } from '../lib/tickets';
 
@@ -17,6 +19,8 @@ export default function Approvals({ T }) {
       <DateRange from={from} to={to} setFrom={setF} setTo={setT} min={T.firstDay} max={T.lastDay}
         onAll={() => { setF(''); setT(''); }} onLast={() => { setF(T.lastDay); setT(T.lastDay); }}
         note={`Tickets whose repair finished from ${fmtDay(from)} to ${fmtDay(to)}`} />
+
+      <PdfButton make={() => downloadApprovalsPdf({ T, from, to })} />
 
       <div className="kpis">
         <div className="card kpi"><small>Tickets approved</small><b>{A.done.length}</b><span>by supervisors</span></div>

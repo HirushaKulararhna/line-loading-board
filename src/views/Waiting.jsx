@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import WaitingDrawer from '../components/WaitingDrawer';
+import PdfButton from '../components/PdfButton';
+import { downloadWaitingPdf } from '../lib/ticketsPdf';
 import { fmtMin, fmtStamp, waiting } from '../lib/tickets';
 
 export default function Waiting({ T }) {
@@ -9,6 +11,7 @@ export default function Waiting({ T }) {
 
   return (
     <>
+      <PdfButton make={() => downloadWaitingPdf({ T })} />
       <div className="kpis">
         <div className={'card kpi ' + (W.pending.length ? 'alert' : 'ok')}><small>Waiting for approval</small><b>{W.pending.length}</b><span>repaired, supervisor has not approved</span></div>
         <div className="card kpi"><small>Waiting the longest</small><b>{W.pending.length ? fmtMin(W.longest) : '–'}</b><span>since the repair finished</span></div>

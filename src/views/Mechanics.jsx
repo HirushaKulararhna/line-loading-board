@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import MechanicDrawer from '../components/MechanicDrawer';
 import DateRange from '../components/DateRange';
 import OpenTickets from '../components/OpenTickets';
+import PdfButton from '../components/PdfButton';
+import { downloadMechanicsPdf } from '../lib/ticketsPdf';
 import { WD, dt, fmtDay } from '../lib/model';
 import { hours, mechanicHours } from '../lib/tickets';
 
@@ -17,6 +19,8 @@ export default function Mechanics({ T }) {
       <DateRange from={from} to={to} setFrom={setF} setTo={setT} min={T.firstDay} max={T.lastDay}
         onAll={() => { setF(''); setT(''); }} onLast={() => { setF(T.lastDay); setT(T.lastDay); }}
         note={`Repairs finished from ${fmtDay(from)} to ${fmtDay(to)}`} />
+
+      <PdfButton make={() => downloadMechanicsPdf({ T, from, to })} disabled={!H.rows.length} />
 
       <div className="kpis">
         <div className="card kpi"><small>Mechanics who worked</small><b>{H.rows.length}</b><span>finished at least one repair</span></div>
