@@ -1,8 +1,8 @@
 // PDFs for the three Breakdown tickets pages. jsPDF is loaded only when a button is clicked.
-import { WD, dt, fmtDay, todayStr } from './model';
-import { approvals, fmtMin, fmtStamp, hours, isSpecial, mechanicHours, waiting } from './tickets';
+import { fmtDay, todayStr } from './model';
+import { approvals, fmtMin, fmtStamp, hours, mechanicHours, waiting } from './tickets';
 
-const BLUE = [43, 58, 140], SOFT = [236, 238, 250], LINE = [217, 220, 234];
+const BLUE = [43, 58, 140], LINE = [217, 220, 234];
 const nameOf = s => s || 'Not known';
 
 async function start(title, sub) {
@@ -34,45 +34,24 @@ const finish = (S, file) => {
 };
 const kpiLine = (S, items) => { S.doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(30).text(items.join('     '), 8, S.y + 3); S.y += 9; };
 
-/* ---------- Mechanic hours ---------- */
-export async function downloadMechanicsPdf({ T, from, to }) {
-  const H = mechanicHours(T.tickets, from, to);
-  const S = await start('Mechanic hours', `Repairs finished ${fmtDay(from)} to ${fmtDay(to)}`);
-  const mechDays = H.rows.reduce((a, r) => a + r.workDays, 0);
-  kpiLine(S, [`Mechanics: ${H.rows.length}`, `Tickets repaired: ${H.tickets}`, `Total repair hours: ${hours(H.total)}`, `Hours per mechanic per day: ${mechDays ? hours(H.total / mechDays) : '-'}`]);
+/* ---------- Mechanic hours: today only (hours worked and tickets per mechanic) ---------- */
+export async function downloadMechanicsPdf({ T }) {
+  // today; when no repair finished today (or the report has no data for today) the latest day in the report
+  const t0 = todayStr();
+  const day = T.tickets.some(t => t.repairEnd && t.repairEnd.date === t0) ? t0 : T.lastDay || t0;
+  const H = mechanicHours(T.tickets, day, day);
+  const S = await start('Mechanic hours', `${fmtDay(day)} ${day.slice(0, 4)}${day === t0 ? ' (today)' : ' (latest day in the report)'}`);
+  kpiLine(S, [`Mechanics: ${H.rows.length}`, `Tickets: ${H.tickets}`, `Total hours: ${hours(H.total)}`]);
   table(S, {
-    head: [['Mechanic', ...H.dates.map(d => `${dt(d).getDate()} ${WD[dt(d).getDay()]}`), 'Total hours', 'Tickets', 'Hours per day']],
-    body: H.rows.map(r => [r.name, ...H.dates.map(d => (r.count[d] ? `${hours(r.days[d] || 0)} (${r.count[d]})` : '')), hours(r.total), r.tickets, r.workDays ? hours(r.total / r.workDays) : '-']),
-    foot: [['All mechanics', ...H.dates.map(d => `${hours(H.dayTotals[d])} (${H.dayCounts[d]})`), hours(H.total), H.tickets, '']],
-    showFoot: 'lastPage', styles: { fontSize: 8, cellPadding: 1.3, halign: 'center', valign: 'middle', lineColor: LINE, lineWidth: 0.15 },
-    columnStyles: { 0: { halign: 'left', cellWidth: 38 } }, horizontalPageBreak: true, horizontalPageBreakRepeat: 0,
-    didParseCell: h => { if (h.section === 'body' && h.column.index > 0 && h.cell.raw !== '') h.cell.styles.fillColor = SOFT; },
+    head: [['Mechanic', 'Hours worked', 'Tickets']],
+    body: H.rows.length ? H.rows.map(r => [r.name, hours(r.total), r.tickets]) : [[{ content: 'No repairs finished on this day.', colSpan: 3 }]],
+    foot: [['All mechanics', hours(H.total), H.tickets]],
+    showFoot: 'lastPage', tableWidth: 140,
+    columnStyles: { 0: { cellWidth: 80 }, 1: { halign: 'center' }, 2: { halign: 'center' } },
+    headStyles: { fillColor: BLUE, textColor: 255, halign: 'center' },
+    didParseCell: h => { if (h.column.index === 0) h.cell.styles.halign = 'left'; },
   });
-  S.doc.setFontSize(8).setTextColor(110).text('Hours are the "Repair Time" on each ticket, counted on the day the repair finished. Number in brackets = tickets.', 8, S.y - 3);
-
-  // every machine each mechanic repaired in these dates (same tickets as the mechanic's popup on the page)
-  S.doc.addPage(); S.y = 14;
-  S.doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(30).text('Machines repaired by each mechanic', 8, S.y + 3);
-  S.doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(110).text('Repair time colour: red = over 1 hour, orange = 45 min to 1 hour, green = under 45 min, purple = special machine (takes about 2 h).', 8, S.y + 8);
-  S.y += 12;
-  const RED = [217, 72, 43], ORANGE = [204, 120, 20], GREEN = [34, 139, 84], PURPLE = [124, 58, 190];
-  for (const m of H.rows) {
-    const list = T.tickets.filter(t => t.mechanic === m.name && t.repairEnd && t.repairEnd.date >= from && t.repairEnd.date <= to).sort((a, b) => b.repairEnd.min - a.repairEnd.min);
-    if (S.y > 175) { S.doc.addPage(); S.y = 14; }
-    heading(S, `${m.name}  -  ${list.length} ticket${list.length === 1 ? '' : 's'}, ${hours(m.total)} hours`);
-    table(S, {
-      head: [['Ticket', 'Finished', 'Machine', 'Serial', 'Line', 'Repair time', 'Status', 'Approved by']],
-      body: list.map(t => [t.id, fmtStamp(t.repairEnd.min), t.machine + (isSpecial(t.machine) ? ' (special)' : ''), t.serial || '-', t.line, t.repairMin ? fmtMin(t.repairMin) : '0 (not written)', t.status, t.approver || '-']),
-      columnStyles: { 2: { cellWidth: 70 } },
-      didParseCell: h => {
-        if (h.section !== 'body' || h.column.index !== 5) return;
-        const t = list[h.row.index], mn = t.repairMin;
-        h.cell.styles.fontStyle = 'bold';
-        h.cell.styles.textColor = isSpecial(t.machine) ? PURPLE : !mn ? [120, 120, 120] : mn > 60 ? RED : mn >= 45 ? ORANGE : GREEN;
-      },
-    });
-  }
-  finish(S, `mechanic-hours_${from}_to_${to}.pdf`);
+  finish(S, `mechanic-hours_${day}.pdf`);
 }
 
 /* ---------- Waiting for approval ---------- */

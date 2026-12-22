@@ -20,7 +20,7 @@ export default function Mechanics({ T }) {
         onAll={() => { setF(''); setT(''); }} onLast={() => { setF(T.lastDay); setT(T.lastDay); }}
         note={`Repairs finished from ${fmtDay(from)} to ${fmtDay(to)}`} />
 
-      <PdfButton make={() => downloadMechanicsPdf({ T, from, to })} disabled={!H.rows.length} />
+      <PdfButton make={() => downloadMechanicsPdf({ T })} disabled={!H.rows.length} />
 
       <div className="kpis">
         <div className="card kpi"><small>Mechanics who worked</small><b>{H.rows.length}</b><span>finished at least one repair</span></div>
