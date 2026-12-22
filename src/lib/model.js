@@ -53,8 +53,15 @@ export function buildModel(layoutRows, planRows, invRows, source) {
   const styles = [], seen = new Set();
   for (let r = hi + 1; r < layoutRows.length; r++) {
     const row = layoutRows[r], k = cellStr(row[pc + 1]); if (!k) continue;
-    const key = norm(k); if (seen.has(key)) continue; seen.add(key);
+    const key = norm(k);
     const m = {}; for (const [c, n] of machCols) { const v = parseFloat(row[c]); if (v > 0) m[n] = v; }
+    if (seen.has(key)) {
+      // same style written twice: keep the first row, but take the machines from a later row when the first has none
+      const first = styles.find(x => norm(x.k) === key);
+      if (first && !Object.keys(first.m).length && Object.keys(m).length) { first.m = m; if (!first.p) first.p = cellStr(row[pc]); }
+      continue;
+    }
+    seen.add(key);
     styles.push({ k, p: cellStr(row[pc]), m });
   }
   const mi = planRows.findIndex(r => r.some(c => norm(cellStr(c)) === 'module'));
