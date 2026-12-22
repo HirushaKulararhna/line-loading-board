@@ -1,5 +1,5 @@
 // PDFs for the three Breakdown tickets pages. jsPDF is loaded only when a button is clicked.
-import { fmtDay, todayStr } from './model';
+import { dt, fmtDay, todayStr, ymd } from './model';
 import { approvals, fmtMin, fmtStamp, hours, mechanicHours, waiting } from './tickets';
 
 const BLUE = [43, 58, 140], LINE = [217, 220, 234];
@@ -34,17 +34,16 @@ const finish = (S, file) => {
 };
 const kpiLine = (S, items) => { S.doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(30).text(items.join('     '), 8, S.y + 3); S.y += 9; };
 
-/* ---------- Mechanic hours: today only (hours worked and tickets per mechanic) ---------- */
+/* ---------- Mechanic hours: yesterday only (hours worked and tickets per mechanic) ---------- */
 export async function downloadMechanicsPdf({ T }) {
-  // today; when no repair finished today (or the report has no data for today) the latest day in the report
-  const t0 = todayStr();
-  const day = T.tickets.some(t => t.repairEnd && t.repairEnd.date === t0) ? t0 : T.lastDay || t0;
+  const y = dt(todayStr()); y.setDate(y.getDate() - 1);
+  const day = ymd(y);
   const H = mechanicHours(T.tickets, day, day);
-  const S = await start('Mechanic hours', `${fmtDay(day)} ${day.slice(0, 4)}${day === t0 ? ' (today)' : ' (latest day in the report)'}`);
+  const S = await start('Mechanic hours', `${fmtDay(day)} ${day.slice(0, 4)} (yesterday)`);
   kpiLine(S, [`Mechanics: ${H.rows.length}`, `Tickets: ${H.tickets}`, `Total hours: ${hours(H.total)}`]);
   table(S, {
     head: [['Mechanic', 'Hours worked', 'Tickets']],
-    body: H.rows.length ? H.rows.map(r => [r.name, hours(r.total), r.tickets]) : [[{ content: 'No repairs finished on this day.', colSpan: 3 }]],
+    body: H.rows.length ? H.rows.map(r => [r.name, hours(r.total), r.tickets]) : [[{ content: 'No repairs finished on this day. Check that the ticket report includes this date.', colSpan: 3 }]],
     foot: [['All mechanics', hours(H.total), H.tickets]],
     showFoot: 'lastPage', tableWidth: 140,
     columnStyles: { 0: { cellWidth: 80 }, 1: { halign: 'center' }, 2: { halign: 'center' } },
