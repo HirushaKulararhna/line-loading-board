@@ -45,7 +45,7 @@ export default function Mechanics({ T }) {
                   <td className="l" title={r.name}><button className="linkcell" onClick={() => setOpen(r.name)}>{r.name}</button></td>
                   {H.dates.map(d => { const v = r.days[d] || 0, n = r.count[d] || 0; return <td key={d} className={(v ? 'h' : '') + ' mono'} style={v ? { '--t': (v / peak).toFixed(2) } : undefined}>{n ? <>{hours(v)}<span className="tk"> ({n} tkt)</span></> : ''}</td>; })}
                   <td className="mono"><b>{hours(r.total)}</b></td>
-                  <td className="mono">{r.tickets}</td>
+                  <td className="mono">{r.tickets}{r.waiting ? <span className="tk"> ({r.waiting} waiting approval)</span> : null}</td>
                   <td className="mono">{r.workDays ? hours(r.total / r.workDays) : '–'}</td>
                 </tr>
               ))}
@@ -58,7 +58,7 @@ export default function Mechanics({ T }) {
             </tr></tfoot>
           </table>
         </div>
-        <p className="muted" style={{ marginTop: 12 }}>Hours are the "Repair Time" written on each ticket. They are counted on the day the repair finished. Tickets still being repaired are not included yet. "0.0" means the ticket was completed but no repair time was written on it.</p>
+        <p className="muted" style={{ marginTop: 12 }}>Hours are the "Repair Time" written on each ticket. They are counted on the day the repair finished. Tickets still being repaired are not included yet. {H.waiting ? <>{H.waiting} ticket{H.waiting > 1 ? 's' : ''} waiting for approval {H.waiting > 1 ? 'are' : 'is'} counted too, for the mechanic who raised {H.waiting > 1 ? 'them' : 'it'} (the report has no mechanic name until the supervisor approves). </> : null}{H.unknown ? <>{H.unknown} waiting ticket{H.unknown > 1 ? 's were' : ' was'} raised by someone who is not a mechanic, so {H.unknown > 1 ? 'they are' : 'it is'} not counted yet. </> : null} "0.0" means the ticket was completed but no repair time was written on it.</p>
       </div>
       {open && <MechanicDrawer name={open} tickets={T.tickets} from={from} to={to} min={T.firstDay} max={T.lastDay} onClose={() => setOpen(null)} />}
       {!H.rows.length && <OpenTickets T={T} />}

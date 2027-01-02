@@ -56,6 +56,11 @@ export function parseTickets(rows, source) {
     for (const s of [t.raisedAt, t.repairEnd, t.endAt]) if (s && s.min > asOf) asOf = s.min;
     tickets.push(t);
   }
+  // A ticket waiting for approval has no "Completed By" yet (it is filled in when the supervisor approves).
+  // Mechanics raise most tickets themselves (about 9 in 10 when the raiser is a mechanic), so a waiting ticket
+  // is counted for the mechanic who raised it, and marked `mechGuess`. Raised by anyone else = stays unknown.
+  const mechs = new Set(tickets.map(t => t.mechanic).filter(Boolean));
+  for (const t of tickets) if (t.status === PENDING && !t.mechanic && mechs.has(t.raisedBy)) { t.mechanic = t.raisedBy; t.mechGuess = true; }
   const days = [...new Set(tickets.filter(t => t.repairEnd && inPeriod(t.repairEnd.date)).map(t => t.repairEnd.date))].sort();
   return { tickets, source, asOf, firstDay: days[0] || '', lastDay: days[days.length - 1] || '' };
 }
@@ -94,7 +99,8 @@ export function mechanicHours(tickets, from, to) {
     if (!t.mechanic || !t.repairEnd) continue;
     const d = t.repairEnd.date; if (d < from || d > to) continue;
     dates.add(d);
-    const m = by.get(t.mechanic) || { name: t.mechanic, days: {}, count: {}, total: 0, tickets: 0 };
+    const m = by.get(t.mechanic) || { name: t.mechanic, days: {}, count: {}, total: 0, tickets: 0, waiting: 0 };
+    if (t.mechGuess) m.waiting++;
     m.days[d] = (m.days[d] || 0) + t.repairMin; m.count[d] = (m.count[d] || 0) + 1; m.total += t.repairMin; m.tickets++;
     by.set(t.mechanic, m);
   }
@@ -102,7 +108,9 @@ export function mechanicHours(tickets, from, to) {
   const rows = [...by.values()].map(m => ({ ...m, workDays: Object.values(m.days).filter(v => v > 0).length })).sort((a, b) => b.total - a.total);
   const dayTotals = Object.fromEntries(ds.map(d => [d, rows.reduce((a, m) => a + (m.days[d] || 0), 0)]));
   const dayCounts = Object.fromEntries(ds.map(d => [d, rows.reduce((a, m) => a + (m.count[d] || 0), 0)]));
-  return { rows, dates: ds, dayTotals, dayCounts, total: rows.reduce((a, m) => a + m.total, 0), tickets: rows.reduce((a, m) => a + m.tickets, 0) };
+  return { rows, dates: ds, dayTotals, dayCounts, total: rows.reduce((a, m) => a + m.total, 0), tickets: rows.reduce((a, m) => a + m.tickets, 0),
+    waiting: rows.reduce((a, m) => a + m.waiting, 0),
+    unknown: tickets.filter(t => t.status === PENDING && !t.mechanic && t.repairEnd && t.repairEnd.date >= from && t.repairEnd.date <= to).length };
 }
 
 /* ---------- 2. waiting for approval ---------- */
