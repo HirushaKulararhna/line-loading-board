@@ -10,7 +10,7 @@ const day = d => (/^\d{4}-/.test(d) ? `${fmtDay(d)} ${d.slice(0, 4)}` : d);
 const left = g => Math.max(0, g.returned - g.recv);
 
 // One clickable tile: name, big pending number, progress bar of received / returned.
-function Tile({ g, label, onOpen }) {
+function Tile({ g, label, onOpen, first = 'Damage', firstVal = g.damage }) {
   const pct = g.returned ? Math.round((g.recv / g.returned) * 100) : 0, p = left(g);
   return (
     <button className={'fxtile ' + (p ? 'hot' : 'done')} onClick={onOpen} title="Click to see the lines">
@@ -18,7 +18,7 @@ function Tile({ g, label, onOpen }) {
       <span className="fxbig mono">{n(p)}</span>
       <span className="fxsmall">{p ? 'pending' : g.returned ? 'all received' : 'nothing returned'}</span>
       <span className="fxbar"><i style={{ width: `${pct}%` }} /></span>
-      <span className="fxfoot mono"><span>Damage {n(g.damage)}</span><span>{pct}% back</span></span>
+      <span className="fxfoot mono"><span>{first} {n(firstVal)}</span><span>{pct}% back</span></span>
     </button>
   );
 }
@@ -53,6 +53,8 @@ export default function FinishingDashboard({ system, manual }) {
   const defect = sum(system.rows, 'defect');
   const group = field => groupEntries(entries, field);
   const lines = group('tab'), days = group('date');
+  // sewing lines: only those that got something back, and not the lines with no name
+  const sewing = group('sewing').filter(g => g.name !== '(blank)' && g.returned > 0).sort((a, b) => left(b) - left(a));
   const soEntries = entries.map(e => ({ ...e, key: e.so ? soKey(e.so) : '(no SO number)' }));
   const topSO = groupEntries(soEntries, 'key').sort((a, b) => b.damage - a.damage).slice(0, 10);
   const maxSO = Math.max(1, ...topSO.map(g => g.damage)), maxDay = Math.max(1, ...days.map(g => g.damage));
@@ -81,6 +83,13 @@ export default function FinishingDashboard({ system, manual }) {
         <h3 className="dbhead">Finishing lines <span className="muted">· click a line to see its lines</span></h3>
         <div className="fxgrid">
           {lines.map(g => <Tile key={g.name} g={g} label={g.name} onOpen={pick(`Finishing ${g.name}`, 'All lines written on this finishing line', e => e.tab === g.name)} />)}
+        </div>
+      </>}
+
+      {sewing.length > 0 && <>
+        <h3 className="dbhead">Sewing lines <span className="muted">· damage that went back · most pending first</span></h3>
+        <div className="fxgrid">
+          {sewing.map(g => <Tile key={g.name} g={g} label={g.name} first="Returned" firstVal={g.returned} onOpen={pick(`Sewing line ${g.name}`, 'Damage that went back to this sewing line', e => (e.sewing || '(blank)') === g.name)} />)}
         </div>
       </>}
 
