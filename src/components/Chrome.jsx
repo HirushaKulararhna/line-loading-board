@@ -36,7 +36,7 @@ export const HELP = {
   lines: 'The machines on each line. Click a line to open it.',
   list: 'The full machine register. Use the filters to find a machine.',
   check: 'Styles in the plan that have no machine layout.',
-  entry: 'Write the damage lines on your phone. Choose the line, type the SO number and quantities, press Save.',
+  entry: 'The same table as damage.xlsx. Choose the finishing line, fill the row, press Add row.',
   dash: 'Damage and pending pieces. Click any tile to see its lines.',
   damage: 'Your finishing damage sheet compared with the system report, SO number by SO number.',
   mechanics: 'How many hours each mechanic worked on repairs, day by day.',

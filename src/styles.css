@@ -548,3 +548,11 @@ tr.rt-special td.mono:nth-child(6){color:#5b2fb8;font-weight:700}
 .rowbtns{display:flex;gap:8px;margin-top:8px}.rowbtns .btn{flex:1;min-height:44px}
 .btn.danger{color:var(--alert);border-color:var(--alert-soft)}
 @media (min-width:821px){.savebar{bottom:0}.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chips.tabs button{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.15}
+.chips.tabs button small{font-size:12.5px;font-weight:500;opacity:.75}
+.chips.tabs{margin-bottom:12px}
+.fsec{font-weight:700;color:var(--primary);font-size:15px;text-transform:uppercase;letter-spacing:.05em;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+.linkbtn{background:none;border:0;color:var(--primary);font-weight:600;text-transform:none;letter-spacing:0;font-size:15px;text-decoration:underline;cursor:pointer;padding:6px}
+.sheet tr.tap{cursor:pointer}.sheet tr.tap:hover,.sheet tr.tap.on{background:var(--primary-soft)}
+.sheet td{white-space:nowrap}
+.chips.tabs button{flex:1 1 0!important;min-width:0;padding:8px 2px}
