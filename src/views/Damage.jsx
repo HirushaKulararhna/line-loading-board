@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { fmtDay } from '../lib/model';
 import useDamageDates from '../components/useDamageDates';
-import { compareDamage, groupEntries, matchSO, soInfo } from '../lib/damage';
+import { compareDamage, matchSO, soInfo } from '../lib/damage';
 
 const STATUS = {
   ok: ['in', 'Same'],
@@ -66,42 +66,16 @@ function Entries({ entries, system }) {
   );
 }
 
-function Totals({ title, sub, label, rows, fmt = x => x }) {
-  if (!rows.length) return null;
-  const cols = [['damage', 'Damage qty'], ['toSew', 'To sewing'], ['toWash', 'To washing'], ['recv', 'Received back']];
-  return (
-    <div className="card" style={{ marginBottom: 14 }}>
-      <h2>{title}</h2>
-      <div className="sub">{sub}</div>
-      <div className="twrap">
-        <table className="sumtable">
-          <thead><tr><th className="l">{label}</th>{cols.map(([k, t]) => <th key={k}>{t}</th>)}<th>Still pending</th></tr></thead>
-          <tbody>
-            {rows.map(r => (
-              <tr key={r.name}>
-                <td className="l">{fmt(r.name)}</td>
-                {cols.map(([k, t]) => <td key={k} className="mono" data-l={t}>{n(r[k])}</td>)}
-                <td className="mono" data-l="Still pending"><b>{n(r.returned - r.recv)}</b></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 export default function Damage({ system, manual }) {
   const [only, setOnly] = useState('diff'), [q, setQ] = useState('');
   const { filter, entries } = useDamageDates(manual);
   const R = compareDamage(system, { rows: entries });
   const find = q.trim().toLowerCase();
   const list = R.rows.filter(r => (only === 'all' || r.status !== 'ok') && (!find || `${r.so} ${r.style} ${r.buyer} ${r.colors.join(' ')}`.toLowerCase().includes(find)));
-  const defect = sum(system.rows, 'defect'), finIn = sum(system.rows, 'finIn'), reject = sum(system.rows, 'reject');
+  const defect = sum(system.rows, 'defect'), finIn = sum(system.rows, 'finIn');
   const pending = sum(entries, 'returned') - sum(entries, 'recv');
   const year = (system.to || '').slice(0, 4);
   const wrongYear = year ? entries.filter(e => e.date && e.date.slice(0, 4) !== year) : [];
-  const matched = R.rows.filter(r => r.entries && r.inSystem).length;
 
   return (
     <>
@@ -117,8 +91,6 @@ export default function Damage({ system, manual }) {
         <div className="card kpi alert"><small>Finishing defects in system</small><b>{n(defect)}</b><span>{finIn ? ((defect / finIn) * 100).toFixed(1) : '0'}% of pieces that came into finishing</span></div>
         <div className="card kpi warn"><small>Pending in your sheet</small><b>{n(pending)}</b><span>returned but not received back</span></div>
         <div className="card kpi"><small>Difference</small><b>{entries.length ? n(pending - defect) : '–'}</b><span>your sheet minus system</span></div>
-        <div className="card kpi"><small>SO numbers found in system</small><b>{matched}</b><span>of {R.rows.filter(r => r.entries).length} written in your sheet</span></div>
-        <div className="card kpi"><small>Finishing rejected</small><b>{n(reject)}</b><span>pieces, from the system</span></div>
       </div>
 
       <Entries entries={entries} system={system} />
@@ -157,9 +129,6 @@ export default function Damage({ system, manual }) {
         </div>
       </div>
 
-      <Totals title="By finishing line" sub="From your sheet (one tab per line)." label="Finishing line" rows={groupEntries(entries, 'tab')} />
-      <Totals title="By sewing line" sub="Which sewing line the damage went back to." label="Sewing line" rows={groupEntries(entries, 'sewing')} />
-      <Totals title="By day" sub="Damage written on each date." label="Date" rows={groupEntries(entries, 'date')} fmt={d => (/^\d{4}-/.test(d) ? fullDay(d) : d)} />
     </>
   );
 }

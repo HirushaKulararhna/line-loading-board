@@ -19,16 +19,20 @@ import Waiting from './views/Waiting';
 import Approvals from './views/Approvals';
 import Damage from './views/Damage';
 import FinishingDashboard from './views/FinishingDashboard';
+import DamageEntry from './views/DamageEntry';
 import StyleDrawer from './components/StyleDrawer';
 import LineDrawer from './components/LineDrawer';
 
-const routeFromHash = () => { const h = location.hash.slice(1); return PAGES[h] ? h : 'overview'; };
+// A link ending in ?finishing shows only the finishing pages (for the people who write the damage lines).
+const FIN_ONLY = new URLSearchParams(location.search).has('finishing');
+const FIN_PAGES = ['entry', 'dash', 'damage'];
+const routeFromHash = () => { const h = location.hash.slice(1); return FIN_ONLY ? (FIN_PAGES.includes(h) ? h : 'entry') : (PAGES[h] ? h : 'overview'); };
 const NO_FILTERS = { q: '', line: '', purchase: '', status: '', type: '' };
 
 export default function App() {
-  const planSrc = useDataset(PLAN_SPEC);
-  const machSrc = useDataset(MACHINE_SPEC);
-  const tickSrc = useDataset(TICKET_SPEC);
+  const planSrc = useDataset(PLAN_SPEC, !FIN_ONLY);
+  const machSrc = useDataset(MACHINE_SPEC, !FIN_ONLY);
+  const tickSrc = useDataset(TICKET_SPEC, !FIN_ONLY);
   const T = tickSrc.model;
   const damSrc = useDataset(DAMAGE_SPEC);
   const sysSrc = useDataset(FINISHING_SPEC);
@@ -37,7 +41,8 @@ export default function App() {
   const [route, setRoute] = useState(routeFromHash());
   const isTicketPage = ['mechanics', 'waiting', 'approvals'].includes(route);
   const isDamage = route === 'damage' || route === 'dash';
-  const ownData = isTicketPage || isDamage; // pages that do not need the production plan
+  const isEntry = route === 'entry';
+  const ownData = isTicketPage || isDamage || isEntry; // pages that do not need the production plan
   const [range, setRange] = useState('two');
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState(null);
@@ -71,9 +76,9 @@ export default function App() {
 
   return (
     <div className="app">
-      <Rail route={route} badges={{ check: bad, waiting: pending }} />
+      <Rail route={route} badges={FIN_ONLY ? {} : { check: bad, waiting: pending }} only={FIN_ONLY ? FIN_PAGES : null} />
       <main>
-        <TopBar title={PAGES[route]} subtitle={subtitle} sources={isTicketPage ? [tickSrc] : isDamage ? [damSrc, sysSrc] : [planSrc, machSrc]} showSources={route === 'edit'} />
+        <TopBar title={PAGES[route]} subtitle={subtitle} sources={isEntry ? [] : isTicketPage ? [tickSrc] : isDamage ? [damSrc, sysSrc] : [planSrc, machSrc]} showSources={route === 'edit'} />
         {M && !ownData && bad > 0 && route !== 'check' && (
           <div className="notice">{bad} scheduled style{bad > 1 ? 's have' : ' has'} no machine layout and {bad > 1 ? 'are' : 'is'} counted as zero. <a href="#check">See which</a></div>
         )}
@@ -82,6 +87,7 @@ export default function App() {
         {isDamage && damSrc.status.kind === 'err' && <div className="notice">{damSrc.status.text}</div>}
         {route === 'damage' && sysSrc.model && <Damage system={sysSrc.model} manual={damSrc.model} />}
         {route === 'dash' && sysSrc.model && <FinishingDashboard system={sysSrc.model} manual={damSrc.model} />}
+        {isEntry && <DamageEntry />}
         {T && route === 'mechanics' && <Mechanics T={T} />}
         {T && route === 'waiting' && <Waiting T={T} />}
         {T && route === 'approvals' && <Approvals T={T} />}

@@ -14,7 +14,8 @@ const quickHash = buf => { const u = new Uint8Array(buf); let h = u.length; for 
  * spec = { key, label, projectFile, pollSeconds, googleId(), tabs: [..], optionalTabs: [index..],
  *          fromWorkbook(XLSX, wb, name), fromRows([rowsPerTab]) }
  */
-export function useDataset(spec) {
+// enabled = false: do not load or poll this file at all (the finishing-only link does not need the plan, machines or tickets)
+export function useDataset(spec, enabled = true) {
   const [model, setModel] = useState(null);
   const [status, setStatus] = useState({ text: 'Loading…', kind: '' });
   const [mode, setMode] = useState('boot');
@@ -95,6 +96,7 @@ export function useDataset(spec) {
   const useProjectFile = useCallback(async () => { await idbClear(spec.key); setReconnect(null); startProject(); }, [startProject]); // eslint-disable-line
 
   useEffect(() => {
+    if (!enabled) return undefined;
     (async () => {
       const id = spec.googleId();
       if (id) return startGoogle(id);

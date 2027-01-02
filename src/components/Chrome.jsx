@@ -14,13 +14,14 @@ const ICON = {
   check: <path d="M12 3l9 16H3zM12 10v4M12 17h.01" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
   dash: <path d="M4 4v16h16M8 16v-5M13 16V8M18 16v-9" />,
+  entry: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
   damage: <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 9l6 6M15 9l-6 6" />,
 };
 export const PAGES = {
   overview: 'Overview', schedule: 'Schedule', styles: 'Styles', edit: 'Add / edit styles', summary: 'Machine summary',
   machines: 'Machines needed per day', fleet: 'Have vs need', lines: 'Machines by line', list: 'All machines',
   check: 'Problems to fix',
-  dash: 'Finishing dashboard', damage: 'Finishing damage',
+  entry: 'Enter damage', dash: 'Finishing dashboard', damage: 'Finishing damage',
   mechanics: 'Mechanic hours', waiting: 'Waiting for approval', approvals: 'Approval time',
 };
 // Plain one-line explanation shown under each page title
@@ -35,7 +36,8 @@ export const HELP = {
   lines: 'The machines on each line. Click a line to open it.',
   list: 'The full machine register. Use the filters to find a machine.',
   check: 'Styles in the plan that have no machine layout.',
-  dash: 'Damage, pending pieces and system defects at a glance.',
+  entry: 'Write the damage lines on your phone. Choose the line, type the SO number and quantities, press Save.',
+  dash: 'Damage and pending pieces. Click any tile to see its lines.',
   damage: 'Your finishing damage sheet compared with the system report, SO number by SO number.',
   mechanics: 'How many hours each mechanic worked on repairs, day by day.',
   waiting: 'Repaired tickets that a supervisor has not approved yet.',
@@ -45,11 +47,12 @@ const GROUPS = [
   ['Production plan', ['overview', 'schedule', 'styles', 'edit']],
   ['Machines', ['summary', 'machines', 'fleet', 'lines', 'list']],
   ['Checks', ['check']],
-  ['Finishing', ['dash', 'damage']],
+  ['Finishing', ['entry', 'dash', 'damage']],
   ['Breakdown tickets', ['mechanics', 'waiting', 'approvals']],
 ];
 
-export function Rail({ route, badges = {} }) {
+// only = list of page keys: a restricted menu (used by the finishing-only link)
+export function Rail({ route, badges = {}, only = null }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [route]);
   useEffect(() => {
@@ -77,7 +80,7 @@ export function Rail({ route, badges = {} }) {
           <button className="menuclose" onClick={() => setOpen(false)} aria-label="Close menu">✕</button>
         </div>
         <nav aria-label="Sections">
-          {GROUPS.map(([g, keys]) => (
+          {GROUPS.map(([g, all]) => [g, only ? all.filter(k => only.includes(k)) : all]).filter(([, keys]) => keys.length).map(([g, keys]) => (
             <div key={g} style={{ display: 'contents' }}>
               <div className="navgroup">{g}</div>
               {keys.map(k => (
