@@ -50,6 +50,15 @@ export async function downloadMechanicsPdf({ T }) {
     headStyles: { fillColor: BLUE, textColor: 255, halign: 'center' },
     didParseCell: h => { if (h.column.index === 0) h.cell.styles.halign = 'left'; },
   });
+  const top = T.tickets.filter(t => t.mechanic && t.repairEnd && t.repairEnd.date === day).sort((a, b) => b.repairMin - a.repairMin).slice(0, 5);
+  if (top.length) {
+    heading(S, '5 tickets that took the longest');
+    table(S, {
+      head: [['Mechanic', 'Ticket', 'Machine type', 'Serial', 'Line', 'Repair time', 'Finished']],
+      body: top.map(t => [t.mechanic + (t.mechGuess ? ' (waiting approval)' : ''), t.id, t.machine, t.serial || '-', t.line, fmtMin(t.repairMin), fmtStamp(t.repairEnd.min)]),
+      columnStyles: { 0: { cellWidth: 45 }, 2: { cellWidth: 70 } },
+    });
+  }
   finish(S, `mechanic-hours_${day}.pdf`);
 }
 
