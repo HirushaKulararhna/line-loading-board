@@ -56,11 +56,19 @@ export function parseTickets(rows, source) {
     for (const s of [t.raisedAt, t.repairEnd, t.endAt]) if (s && s.min > asOf) asOf = s.min;
     tickets.push(t);
   }
-  // A ticket waiting for approval has no "Completed By" yet (it is filled in when the supervisor approves).
-  // Mechanics raise most tickets themselves (about 9 in 10 when the raiser is a mechanic), so a waiting ticket
-  // is counted for the mechanic who raised it, and marked `mechGuess`. Raised by anyone else = stays unknown.
-  const mechs = new Set(tickets.map(t => t.mechanic).filter(Boolean));
-  for (const t of tickets) if (t.status === PENDING && !t.mechanic && mechs.has(t.raisedBy)) { t.mechanic = t.raisedBy; t.mechGuess = true; }
+  // A ticket waiting for approval has no "Completed By" yet (the name is filled in when the supervisor approves).
+  // So it is counted for the mechanic who most likely repaired it, and marked `mechGuess`:
+  // 1) the person who raised it, if that person is a mechanic (true 9 times in 10),
+  // 2) else the mechanic who most often repaired tickets raised by that same person,
+  // 3) else the mechanic who most often repaired tickets on that line.
+  const done = tickets.filter(t => t.mechanic && t.status !== PENDING), mechs = new Set(done.map(t => t.mechanic));
+  const top = list => { const c = new Map(); for (const x of list) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] || ''; };
+  for (const t of tickets) {
+    if (t.status !== PENDING || t.mechanic) continue;
+    const g = mechs.has(t.raisedBy) ? t.raisedBy
+      : top(done.filter(x => x.raisedBy === t.raisedBy).map(x => x.mechanic)) || top(done.filter(x => x.line === t.line).map(x => x.mechanic));
+    if (g) { t.mechanic = g; t.mechGuess = true; }
+  }
   const days = [...new Set(tickets.filter(t => t.repairEnd && inPeriod(t.repairEnd.date)).map(t => t.repairEnd.date))].sort();
   return { tickets, source, asOf, firstDay: days[0] || '', lastDay: days[days.length - 1] || '' };
 }

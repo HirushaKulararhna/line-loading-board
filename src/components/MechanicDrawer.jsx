@@ -57,7 +57,7 @@ export default function MechanicDrawer({ name, tickets, from: pageFrom, to: page
                   <td>{t.line}</td>
                   <td className="mono">{t.repairMin ? fmtMin(t.repairMin) : <span className="muted">0 (not written)</span>}</td>
                   <td>{t.raisedAt ? fmtStamp(t.raisedAt.min) : ''}</td>
-                  <td><span className={'pill ' + (t.status === 'Repaired' ? 'in' : 'w')} title={t.mechGuess ? 'Mechanic name is not in the report yet. Counted for the mechanic who raised the ticket.' : undefined}>{t.mechGuess ? 'Waiting approval' : t.status}</span></td>
+                  <td><span className={'pill ' + (t.status === 'Repaired' ? 'in' : 'w')} title={t.mechGuess ? 'Mechanic name is not in the report until the supervisor approves. Counted for the mechanic who most likely repaired it.' : undefined}>{t.mechGuess ? 'Waiting approval' : t.status}</span></td>
                   <td>{t.approver || <span className="muted">–</span>}</td>
                 </tr>
               ))}
